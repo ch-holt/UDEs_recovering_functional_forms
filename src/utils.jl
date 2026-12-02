@@ -100,7 +100,7 @@ ADD NEGATIVE BINOMIAL NOISE
 ==============================================================# 
 
 
-function add_neg_bin_noise(data, noise_level)
+function add_neg_bin_noise(data, noise_level, rng)
     if noise_level == 0
         return copy(data), Inf
     end
