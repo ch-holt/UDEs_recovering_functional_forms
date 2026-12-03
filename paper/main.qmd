@@ -81,7 +81,7 @@ Citation keys are placeholders; reference.bib does not exist yet.
   - We simulated epidemics in 50 US states and DC from a SEIRD model with three known prevalence-dependent transmission rates (exponential, rational and mixed), using parameters fitted to state-level COVID-19 mortality [@pant2025].
   - We replaced the transmission rate with a small neural network of prevalence, trained the resulting UDE on each epidemic, and applied symbolic regression to the trained network to recover an analytical form.
   - We compared the UDE and the symbolic expression with a SEIRD model with constant transmission, using the CRPS of the infection trajectory and of the recovered transmission rate.
-  - We then degraded the data, adding negative-binomial observation noise and shortening the training period, to find where the method stops working.
+  - We then degraded the data by adding negative-binomial observation noise, by observing the epidemic less often (sparse sampling over the full year), and by shortening the training window, to find where the method stops working.
   - We also fitted two UDEs that observe a synthetic contact rate, to test whether behavioural data improve recovery and forecasts.
   - This sets out the conditions under which the approach is worth applying to real behavioural data, which we do in a following paper.
   - Key references: [@pant2025; @rackauckas2020universal; @cranmer2023pysr; @gneiting2007].
@@ -210,8 +210,23 @@ $$
 
 - **We added lognormal/gamma observation noise to the contact trajectory.**
   - [DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]
-:::
 
+- **We reduced the training data in two ways: sparser sampling and a shorter training window.**
+  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 3, 5, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections?]
+  - *Truncation*: we kept daily observations on days $1, \dots, T$ only, with $T ∈ \{7, 14, 21, \dots, 200\}$ (19 training lengths), so the model sees only the start of the epidemic.
+  - Sparse datasets are used for the recovery task, and truncated datasets for the prediction task (see Recovery and prediction tasks).
+  - [DECISION: Sparse and truncated together (e.g. weekly data with $T = 28$–$84$) as a realistic prediction setting?]
+:::
+### Recovery and prediction tasks
+
+::: {.callout-note title="Plan"}
+- **We assessed each model on two tasks: recovering the dynamics within the observed window, and predicting beyond it.**
+  - *Recovery* asks whether the model can reconstruct the infection trajectory and the transmission rate $β(I)$ from the data it was trained on. Since we are conducting a synthetic data experiment, we assess recovery of the transmission rate $\beta(I)$ in sample over observed prevalence ranges, and out of sample over the full prevalence range (0-100%). We also look at trying to interpret the recovered functional form of $\beta(I)$, by applying symbolic regression to the trained neural network and comparing to the generating function. The ideal-conditions, observation-noise and sparse-sampling experiments are recovery tasks, with data covering days 1–365.
+  - *Prediction* asks whether a model trained on the start of an epidemic can make good forecasts. Here, we give our model only the early outbreak data and expand the size of the training window up to the full epidemic period. The truncated-window experiments are prediction tasks: we train on days $1, \dots, T$ and forecast days $T+1, \dots, T+28$.
+- **The two tasks are scored on different targets and have different validation sets (see Training).**
+  - *Recovery*: CRPS of the infection trajectory on every day from 1 to 365, including days not observed in the sparse experiments, and CRPS of $β$ over the four prevalence ranges (see Baseline and evaluation). We also recover the analytical form of the transmission rate and compare it to the generating function, as well as replacing $\beta$ with the analytical form and propagating the ODE forward to see if the infection trajectory is still recovered.
+  - *Prediction*: CRPS of the 1–4 week forecast of the infection trajectory after day $T$, peak timing and size errors, and CRPS of $β$ over the four prevalence ranges, where the observed range is now the maximum $I/N$ seen up to day $T$. [DECISION: is out-of-sample beta relevant for prediction or should I exclude it here and just focus on infectious trajectory scores?]
+:::
 
 ### Universal differential equation models
 
@@ -296,7 +311,7 @@ $$
   - In the noisy data case, we initialise $φ$ from a log-uniform distribution on $[10^{-3}, 1]$ [TODO: A sensitivity analysis on the choice of initialisation range for $\phi$ can be found in the SI, or reference?].
   - In the behavioural model 1, we initialise $ρ$ from a uniform distribution on $[0, 0.25]$. A sensitivity analysis on the choice of the initialisation range for $ρ$ can be found in the SI [TODO: I only tested between 0 and 1 so try otgher bounds, or calculation ? rho = beta/c0 so roughly what is feasible].
   - [DECISION: In behavioural model 3 we initialise $\tau$ from...]
-  - In the behavioural models, initial values are redrawn if the initial loss exceeds $10⁴$ (following [@kuwaharaPredictingCOVID19Pandemic2023]), which cut failed fits from 38% to 3%, further details in the SI.
+  - In the behavioural models, initial values are redrawn if the initial loss exceeds $10⁴$ (following [@kuwaharaPredictingCOVID19Pandemic2023]), which cut failed fits from 38% to 3%, further details in the SI [DECISION: should I also do this for the main model?].
   - We train each initialisation of our UDE using the Adam optimiser [@kingmaAdamMethodStochastic2017] with learning rate $\eta = 10⁻³$ for 2,500 iterations, followed by the L-BFGS optimiser [@zotero-item-1591] with $m=10$ previous iterations stored, for up to 2,000 iterations [TODO: justify parameter choices / use Optuna].
   - At each step we use gradients calculated by automatic differentiation through the ODE solver (Zygote, SciMLSensitivity).
   - We use different train / validation splits for the task of recovery and forecasting respectively:
@@ -367,6 +382,7 @@ $$
 
   with $rCRPS < 1$ indicating the UDE outperforms the baseline.
   - Where we pool across functional forms, locations, forecast horizons, noise levels or training lengths, we report the ratio of the mean CRPS of the UDE to the mean CRPS of the baseline, rather than the mean of the rCRPS values, to avoid biasing the results [TODO: citation from Kaitlyn].
+  - For the prediction task, rCRPS is computed on the forecast window only and pooled over 1–4 week horizons.
   - We also report peak timing and peak size errors.
   - Key references: [@bracher2021].
 :::
@@ -378,18 +394,18 @@ $$
 ::: {.callout-note title="Plan"}
 - **Ideal conditions.** All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.
 - **Observation noise.** The same at 10 noise levels (0–0.4), 365 days of training data.
-- **Limited training data.** Noise-free data truncated at 19 training lengths (7–200 days), with 1–4 week forecasts from the end of training; data exposure expressed as % of the time to peak seen (100 × training length / peak day).
+- **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 3, 5, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
+- **Truncated training window (prediction).** Noise-free daily data on days $1, \dots, T$ for 19 training lengths ($T$ = 7–200), with 1–4 week forecasts from day $T$. Data exposure is expressed as % of the time to peak seen ($100 × T$ / peak day).
 - **Behavioural data.** Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.
 - [DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.
-- All experiments run in the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
 :::
 
 ### Implementation
 
 ::: {.callout-note title="Plan"}
 - We used Julia with DifferentialEquations.jl, Lux.jl, Optimization.jl, SciMLSensitivity.jl, Zygote.jl and SymbolicRegression.jl, and DrWatson for project management, on the LSHTM HPC cluster.
-- Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].
-- [TO DO] Make the repository public with a README that reproduces every figure, and get one group member to review it (group manual requirement).
+- [DECISION: how will I record computation time? ] Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].
+- [TO DO] Make the repository public with a README that reproduces every figure
 :::
 
 ## Results
@@ -455,7 +471,15 @@ All numbers below are placeholders from the upgrading report or test runs and mu
 - [DECISION] Include the MSE-on-noisy-data ablation (separating the loss effect from the noise effect), as planned in the upgrading report?
 :::
 
-### Limited training data
+### Sparse observations: recovery
+
+::: {.callout-note title="Plan"}
+- **[TO DO: not yet run] How sparse can the data be before recovery of the trajectory and β(I) breaks down?**
+  - Hypothesis: weekly data ($k = 7$) are enough to recover the trajectory and β in the observed range, because the full epidemic curve is still covered; fortnightly data lose the peak in fast epidemics.
+  - Figure (planned): "rCRPS against sampling interval $k$ for infections (all days, and unobserved days only) and β (observed / epidemic / full range), one panel per form."
+  - Check whether locations with early, sharp peaks (peak day 40–60) degrade first.
+:::
+### Truncated training windows: prediction
 
 ::: {.callout-note title="Plan"}
 - **The UDE needed data from part of the growth phase before it beat the baseline.**
