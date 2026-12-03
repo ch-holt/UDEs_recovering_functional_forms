@@ -22,15 +22,18 @@ each sim's plot folder); any missing table is computed here and saved there.
 Outputs go to plots/.../present_results_behaviour/diagnostics/settings_comparison_exp_MS=<x>/
 =========================================================#
 
+# This comparison is for model 1 (ρ̂ panels), so pin present_results_behaviour.jl to model 1
+ENV["BEHAVIOUR_MODEL"] = "1"
 include(joinpath(@__DIR__, "present_results_behaviour.jl"))   # functions only; its run is skipped
 
 #========================================================
 CONFIGURATION
 =========================================================#
 
-# Multistart limit used for every setting (first command-line argument, default 0.8),
-# e.g. julia --project=. _research/compare_behaviour_settings.jl 0.5
-const COMPARE_MS = isempty(ARGS) ? 0.8 : parse(Float64, ARGS[1])
+# Multistart limit used for every setting (first command-line argument). Default "selected" = the
+# MS limit picked per location by the NMSE elbow rule in scripts/multistart.jl; a number gives an
+# old fixed cut, e.g. julia --project=. _research/compare_behaviour_settings.jl 0.5
+const COMPARE_MS = (isempty(ARGS) || ARGS[1] == "selected") ? "selected" : parse(Float64, ARGS[1])
 
 const SIM_BASE = "UDE_behaviour_model1_contact=contacts_exp_traindata=365_noise=0.0_dI="
 
@@ -72,7 +75,7 @@ fmt_pct(x) = "$(round(x, sigdigits = 2))%"
 # The ranking always uses SELECTION_MS, so every MS cut shows the same locations.
 # Set MANUAL_LOCATIONS to override.
 const SELECTION_SETTING = :reinit
-const SELECTION_MS      = 0.8
+const SELECTION_MS      = "selected"
 # Positions in the ranking (0 = best, 1 = worst) of the example locations
 const EXAMPLE_QUANTILES = (0.25, 0.5, 0.75)
 const SELECTION_COLUMNS = ["crps_I", "crps_c"]

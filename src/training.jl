@@ -94,11 +94,13 @@ function beta0_uncertainty(best_p, predict_ude, training_data, u0, noise)
         sigma2_hat = sum(resid .^ 2) / (length(tpts) - 1)
         var_beta0 = sigma2_hat / (J' * J)[1, 1]
     else
-        # loss_ude is already the negative binomial NLL here (up to beta0-independent
-        # constants), so its Hessian directly gives the Fisher information.
+        # loss_ude is already the negative binomial NLL here (up to constants), so
+        # its Hessian over (beta0, log_phi) is the observed Fisher information.
+        # Var(beta0) is the beta0 entry of the INVERSE Hessian, which accounts for
+        # phi being estimated too; 1/H[1,1] would treat phi as known (too narrow a CI).
         nll(p) = loss_ude(p, predict_ude, training_data, u0, tpts, noise)
         H = ForwardDiff.hessian(nll, best_p)
-        var_beta0 = 1 / H[1, 1]
+        var_beta0 = inv(H)[1, 1]
     end
 
     se_beta0 = sqrt(var_beta0)

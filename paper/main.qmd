@@ -1,0 +1,551 @@
+---
+title: "Title to be chosen"
+# Candidate titles:
+# 1. Learning an unknown behavioural response to epidemics with universal differential equations: a simulation study
+# 2. Can universal differential equations and symbolic regression recover how behaviour changes transmission?
+# 3. When can a hybrid mechanistic-machine learning model learn the behavioural response to an epidemic?
+author:
+  - name: Charlotte Holt
+    affiliations:
+      - ref: lshtm
+  # - name: TBC (Nina?)
+  - name: Daniela De Angelis
+    affiliations:
+      - ref: ukhsa
+  - name: Sebastian Funk
+    affiliations:
+      - ref: lshtm
+affiliations:
+  - id: lshtm
+    name: London School of Hygiene & Tropical Medicine
+  - id: ukhsa
+    name: UK Health Security Agency
+date: today
+format:
+  html:
+    toc: false
+    number-sections: false
+  pdf:
+    number-sections: false
+bibliography: reference.bib
+---
+
+<!--
+FIRST DRAFT OUTLINE (2026-11-23), written for sharing with collaborators before any prose.
+Following the epiforecasts group manual: one top-level bullet = one paragraph,
+written as the statement that paragraph will make, with 2–3 supporting points underneath.
+
+Markers:
+  [TO DO]     result or analysis still pending
+  [DECISION]  scope or method choice not yet made (to discuss with Seb / Dani / Nina)
+  [CHECK]     number or claim to verify before it goes in the paper
+
+All numbers below come from the upgrading report (Sept 2026) or from TEST runs
+(data/exp_pro/sims/test/..., Sept–Nov 2026). They must be replaced by numbers
+from the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
+Citation keys are placeholders; reference.bib does not exist yet.
+-->
+
+## Abstract
+
+::: {.callout-note title="Plan"}
+- **Problem.** How people change their behaviour in response to an epidemic alters transmission and limits the accuracy of epidemic forecasts, but the functional form of this response is unknown and is usually imposed by assumption.
+- **Method.** We embedded a neural network for a prevalence-dependent transmission rate β(I) in a SEIRD model, a universal differential equation (UDE), trained it on synthetic epidemics in 51 US locations generated from three known behavioural response functions, and applied symbolic regression to the trained network to recover an analytical form.
+- **Key results.** [TO DO: final numbers] Under ideal conditions the UDE outperformed a constant-β baseline in ~98% of location–form combinations, for both the infection trajectory and β(I); symbolic regression kept this performance but recovered the exact true expression only under restrictive search settings, because many expressions fit equally well over the observed prevalence range; performance held under negative-binomial observation noise up to [x] and needed about [x] days ([x]% of the time to peak) of data before beating the baseline. [TO DO: one clause on whether also observing a synthetic contact-rate stream improved recovery and forecasts.]
+- **Significance.** UDEs can learn an unknown behavioural response from epidemic data alone, but the learned function is only reliable within the range of prevalence observed, which sets out where this approach can and cannot be used before applying it to real behavioural data.
+:::
+
+## Introduction
+
+::: {.callout-note title="Plan"}
+- **The gap.**
+  - Most hybrid mechanistic–machine learning methods enhance the epidemiological parts of the model [@ye2025hybrid].
+  - They give little attention to socio-behavioural mechanisms and integrate little big data [@ye2025hybrid].
+  - Universal differential equations (UDEs) have been a promising way to combine mechanistic understanding with machine learning in many application areas.
+  - Their use for behavioural modelling in infectious disease epidemiology is underexplored, with only one application to date [@kuwahara2023].
+  - That application did not use the scalability of the neural network to include high-dimensional behavioural data [@kuwahara2023].
+  - It also did not recover the symbolic form of the behavioural response [@kuwahara2023].
+  - Key references: [@ye2025hybrid; @kuwahara2023].
+- **Context.**
+  - Behaviour is usually added to epidemic models as a feedback loop in which transmission depends on a model state, through game or utility theory, or through the spread of information or opinion [@hamilton2024].
+  - Feedback-loop models with prevalence-dependent transmission forecast better than models with a constant transmission rate [@rahmandad2022; @menda2021reactive; @pant2025].
+  - Pure machine learning forecasts lack interpretability, overfit and need large data sets, while mechanistic models need every process to be specified [@rahimi2023; @rackauckas2020universal].
+  - Hybrid models combine the two, either by penalising the ODE residual in the loss (physics-informed neural networks) or by replacing one unknown term with a machine learning component inside a numerically solved ODE [@ye2025hybrid].
+  - A UDE does the latter with a neural network, trained through the ODE solver, so the other parameters keep their epidemiological meaning [@rackauckas2020universal].
+  - Neural networks scale better than splines or Gaussian processes as inputs are added, which matters once behavioural data streams are included [@wood2001; @rasmussen2006].
+  - Symbolic regression can turn a trained network into a closed-form expression, and fitting it to the network's input–output pairs works better than fitting it to the whole system or to noisy data directly [@rackauckas2020universal; @chesebro2025].
+  - Evolutionary symbolic regression (SymbolicRegression.jl) needs no predefined library of terms, unlike sparse regression (SINDy), which suits response functions that are nonlinear in their parameters [@cranmer2023pysr; @brunton2016sindy].
+  - Epidemic UDEs have learned quarantine rates, regional forces of infection and wastewater-informed transmission, and SINDy applied to an epidemic UDE changed its performance little [@dandekar2020quarantine; @rojascampos2023; @schmid2026wastewater].
+  - Key references: [@rackauckas2020universal; @ye2025hybrid; @cranmer2023pysr; @brunton2016sindy; @chesebro2025; @philipps2025; @dandekar2020quarantine; @rojascampos2023; @schmid2026wastewater].
+- **What we did.**
+  - We simulated epidemics in 50 US states and DC from a SEIRD model with three known prevalence-dependent transmission rates (exponential, rational and mixed), using parameters fitted to state-level COVID-19 mortality [@pant2025].
+  - We replaced the transmission rate with a small neural network of prevalence, trained the resulting UDE on each epidemic, and applied symbolic regression to the trained network to recover an analytical form.
+  - We compared the UDE and the symbolic expression with a SEIRD model with constant transmission, using the CRPS of the infection trajectory and of the recovered transmission rate.
+  - We then degraded the data, adding negative-binomial observation noise and shortening the training period, to find where the method stops working.
+  - We also fitted two UDEs that observe a synthetic contact rate, to test whether behavioural data improve recovery and forecasts.
+  - This sets out the conditions under which the approach is worth applying to real behavioural data, which we do in a following paper.
+  - Key references: [@pant2025; @rackauckas2020universal; @cranmer2023pysr; @gneiting2007].
+:::
+
+## Methods
+
+### Mechanistic model and behavioural response functions
+::: {.callout-note title="Plan"}
+- **We used an SEIRD model with a prevalence dependent feedback loop.**
+- We use an SEIRD (Susceptible, Exposed, Infectious, Recovered, Deceased)
+compartmental model with active population \(N(t) = S(t) + E(t) + I(t) + R(t)\), governed by:
+
+$$
+\begin{aligned}
+\frac{dS}{dt} &= -\beta(I(t))\frac{S(t)I(t)}{N(t)}, \\ 
+\frac{dE}{dt} &= \beta(I(t))\frac{S(t)I(t)}{N(t)} - \sigma E(t), \\
+\frac{dI}{dt}&= \sigma E(t) - (\gamma+\delta)I(t), \\
+\frac{dR}{dt} &= \gamma I(t), \\
+\frac{dD}{dt}&= \delta I(t)
+\end{aligned}
+$$
+
+where $\sigma$ is the inverse of the latent period, $\gamma$ is the recovery
+rate, and $\delta$ is the disease-induced mortality rate.
+
+- Endogenous behaviour is incorporated via a time-varying transmission rate $\beta(I(t))$, reflecting adaptive protective behaviours in the population [TODO: ADD CITATION].
+
+- **We used three ground-truth forms of β(I), taken from [@pantParadoxNeglectingChanges2025].**
+
+- We explore three generating functional forms [@pantParadoxNeglectingChanges2025]:
+
+**Exponential form:**
+
+$$
+\beta(I(t)) = \beta_0 e^{-\zeta \delta I(t)}
+$$ {#eq-expform}
+
+**Rational form:**
+
+$$
+\beta(I(t)) = \frac{\beta_0}{1+\zeta \delta I(t)}
+$$ {#eq-rationalform}
+
+**Mixed form:**
+
+$$
+\beta(I(t)) = \frac{\beta_0 e^{-\zeta \delta I(t)}}{1+\zeta \delta I(t)}
+$$ {#eq-mixedform}
+
+where $\beta_0$ is the baseline transmission-rate in the absence of
+behavioural response and $\zeta$ is the strength of the behavioural
+response.
+
+- A higher $\zeta$ corresponds to a bigger difference in the population's behaviour when compared with the baseline.
+- Each form is monotonically decreasing in prevalence, reflecting that higher prevalence leads to more protective behaviour and lower transmission.
+- The rational form decays slowest, the exponential form faster, but the mixed form the fastest.
+- The baseline transmission-rate is given by:
+
+$$
+\beta_0 = R_0(\gamma + \delta)
+$$ {#eq-baselinetransmission}
+
+where $R_0$ is the basic reproduction number.
+
+- When the strength of the behavioural response, $\zeta = 0$, $\beta(I(t)) = \beta_0$, analogous to a model that does not incorporate endogenous behaviour.
+:::
+
+### Synthetic data
+
+::: {.callout-note title="Plan"}
+- **We simulated epidemics for 50 US states and DC, using parameters fitted to real mortality data so that trajectories were realistic and varied.**
+  - $R₀$, initial prevalence $π₀$, $δ$ and $ζ$ are weighted posterior medians from ABC-SMC fits to JHU CSSE state-level mortality [@JHU_csse], using the pipeline of [@pant-github-code]. Further details in the Supplementary Information (SI).
+  - Parameter estimation here is to create empirically grounded inputs for data generation rather
+than for epidemiological inference.
+  - For parameters that remain constant across locations we use fixed parameters from the literature based on early SARS-CoV-2 data; $σ = 1/3$ day⁻¹ and $γ = 1/10$ day⁻¹.
+  - We set our initial conditions to $E(0) = 1, I(0) = \max(1, π₀N), R(0) = D(0) = 0$ and use populations from JHU CSSE.
+  - Each trajectory is 365 days, solved with Vern7 at tolerance 1e-12.
+  - Across all 51 locations, the epidemic peak days range from 40 to 312 (most 40–106), and peak prevalence ranges from 0.09% to 39% of the population (median 16%).
+  - Details of the parameters and resulting epidemics generated for each location are in the SI.
+  - Parameters are summarised in @tbl-data-params.
+
+| Parameter | Value | Source |
+|:---:|:---|:---|
+| $\sigma$ | $1/3\ \text{day}^{-1}$ | [@pantParadoxNeglectingChanges2025; @heTemporalDynamicsViral2020; @lauerIncubationPeriodCoronavirus2020] |
+| $\gamma$ | $1/10\ \text{day}^{-1}$ | [@wolfelVirologicalAssessmentHospitalized2020; @puhachSARSCoV2ViralLoad2023] |
+| $E(0)$ | $1$ | [@pantParadoxNeglectingChanges2025] |
+| $R(0)$, $D(0)$ | $0$ | [@pantParadoxNeglectingChanges2025] |
+| $N(0)$ | $4.47 \times 10^{6}$ ($5.79 \times 10^{5}$–$3.95 \times 10^{7}$) | [@JHU_csse] |
+| $R_0$ | $3.40$ ($1.31$–$5.95$) | Estimated using [@pant-github-code] |
+| $\pi_0$ | $3.14 \times 10^{-4}$ ($3.58 \times 10^{-6}$–$9.46 \times 10^{-4}$) | Estimated using [@pant-github-code] |
+| $\delta$ | $3.37 \times 10^{-5}$ ($1.33 \times 10^{-6}$–$3.67 \times 10^{-3}$) $\text{day}^{-1}$ | Estimated using [@pant-github-code] |
+| $\zeta$ | $0.030$ ($5.5 \times 10^{-4}$–$0.049$) | Estimated using [@pant-github-code] |
+| $I(0)$ | $\max\{1,\, \pi_0 N(0)\}$ | Derived |
+| $S(0)$ | $N(0) - E(0) - I(0) - R(0) - D(0)$ | Derived |
+
+: Parameters used to generate each epidemic trajectory. Location-specific values are the median (range) across the 51 locations. {#tbl-data-params}
+
+
+- **We generated a synthetic contact-rate trajectory alongside each epidemic as a behavioural data stream.**
+  - We assume that the transmission rate $\beta(t)$ is proportional to some behavioural data, say the average number of contacts $c(t)$. So we define:
+$$
+\beta(c(t))= \rho \cdot c(t)
+$$
+  where $\rho$ is the probability of transmission given a contact [TODO: check this against spatial UDE paper Tang].
+  - So we define $c(t) = c₀ \, h(ζδI(t))$, with $h$ the same exponential, rational or mixed form as above, so $β(t) = ρ \, c(t)$ exactly with $ρ = β₀/c₀$, where $c_0$ is the baseline contact rate in the absence of an epidemic.
+  - We will use the EpiStorm-Mix survey data set [@litvinovaEpistormMixMappingSocial2025] to estimate a value for $c_0$. 
+  - In the EpiStorm dataset, contact rates range from the highest granularity for location is US division. 
+  - We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division. 
+  - For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.
+  - Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting $c_0$ values ranged between 1.76 and 10.65 but full details are in the SI.
+
+  - Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.
+
+- Figure 1 (planned): "Synthetic data. (A) β(I/N) for the three forms in each location. (B) Infection trajectories for all 51 locations, coloured by peak day. (C) Contact trajectories c(t) for the same locations. (D) Example noisy trajectories at four noise levels."
+
+
+- **We added negative-binomial observation noise to the infection trajectory.**
+  - We draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion [@lloyd-smithMaximumLikelihoodEstimation2007; @EstimatingTimevaryingReproduction; @daviesEstimatedTransmissibilityImpact2021a]. 
+  - Each observation is drawn independently as $y_t \sim \text{NegBin}(I(t), r)$, where the shape parameter $r=1/\phi^2$. 
+  - The variance is $I(t) + φ²·I(t)²$.
+  - We test different noise levels: $φ ∈ {0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4}$. 
+  - $φ = 0$ is the noise-free trajectory.
+  - [TODO: regenerate and rerun noise experiments because the seed was set inside the negbin function]
+  - [TODO: check reproducibility with the seed and maybe use a specific random generator throughout]
+
+- **We added lognormal/gamma observation noise to the contact trajectory.**
+  - [DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]
+:::
+
+
+### Universal differential equation models
+
+::: {.callout-note title="Plan"}
+- **In the main UDE, we attempt to learn the unknown time-varying transmission rate by replacing β(I) with a neural network.**
+  - We replace the transmission rate with a feed-forward network with two hidden layers of 5 neurons each, GELU activation functions. Our neural network takes normalised prevalence $I(t)/N(0)$ as input and returns $β$ through a softplus final activation functon. 
+  - This final activation function ensures that $β$ is always positive, so $β ≥ 0$.
+  - [TODO: maybe use some optimisation process to test number of neurons/layers etc.]
+  - All other parameters ($σ, γ, δ$, initial conditions) are fixed at their true values, so only the behavioural response is learned.
+
+- **We introduce a behavioural data stream to see if our UDE can learn how behaviour responds to epidemic dynamics and how transmission changes based on behaviour change.**
+  - We introduce the behavioural UDE model iteratively in three parts, each development trying to bring our model closer to reality:
+    - *Model 1: Can we learn how behaviour responds to epidemic dynamics?*
+      - We assume the transmission rate is proportional to the number of contacts so $β = ρ \,c(t)$, and estimate $\rho$ as a free parameter. 
+      - We introduce another state variable $dc/dt$ into our system, that represents how contacts change over time.
+      - We set $dc/dt = c·g^\psi_{NN}(I/N₀, ΔI/N₀, c/c₀)$ with $ΔI = dI/dt$ and $c(0) = c₀$ known, where $g^\psi_{NN}$ is our neural network that is trying to learn how behaviour responds to the epidemic dynamics.  
+      - The contact network has 3 inputs, two hidden layers of 5 neurons each, GELU activation functions, and an identity output that allows $dc/dt$ to be negative, reflecting when contacts decrease. 
+      - Fitting contacts as a state, not as an interpolated input, lets the model run forward without future survey data.
+    - *Model 2: Can we relax the assumption that transmission is proportional to contacts and learn the transmission–contact relationship itself?*
+      - We keep the same $g^\psi_{NN}$ that models the change in contacts over time, and replace the transmission rate $\beta$ with another neural network $f^\theta_{NN}(c/c₀)$, that takes noramlised contacts as input and outputs the transmission rate.
+      - In Model 2, $g^\psi_{NN}$ learns how behaviour responds to epidemic dynamics, and $f^\theta_{NN}$ learns how transmission responds to behaviour.
+      - Model 2 is the model that has been explored in the literature, however, identifiability of the neural networks was not explicitly investigated [@kuwaharaPredictingCOVID19Pandemic2023].
+    - [TODO]: *Model 3: Can we learn these responses if our system contains delays?*
+      - To reflect that people may not have access to information about the current state of the epidemic, and do not change their behaviour instantaneously, we introduce a memory variable that represents perceived prevalence.
+      - This is introduced as another state variable in the ODE system $dM/dt = 1/\tau\, (I(t)-M(t))$, where $\tau$ is estimated as a free parameter.
+  - [DECISION] The multiple-dataset model was dropped - should there be a line about this in the discussion?
+  - Figure 2 (planned): schematic of each UDE model with equation systems beside them and NN architectures (and loss function?).
+
+
+- **Loss functions.**
+  - For the main UDE model we only have a prevalence datastream, but for the behavioural UDE models we also have a contact datastream. 
+  - Therefore the loss objective in the main UDE model only contains a prevalence loss term and a regularisation term, but in the behavioural models, we have an additional contact loss term.
+  - The regularisation term is an L2 penalty on the network weights, which is standard practice to prevent overfitting and improve generalisation [ADD CITATION?], given by [TODO: sensitivity analysis on choice of lambda? or cite/justify -> SI?]
+
+    $$
+    \mathrm{L}_{\text{reg}}(\theta)=\lambda \lVert \theta \rVert_{2}^2,\quad\lambda=10^{-6}
+    $$ {#eq-reg_loss}
+
+  - We also have different loss functions for noise-free and noisy data, as follows:
+    - *Noise-free data*: range-normalised MSE on datastream $x(t)$:
+
+      $$
+      \mathrm{L}^X_{MSE}(\theta)=\frac{1}{T} \sum_{t=1}^T \left(\frac{\hat{x}_t(\theta) - x_t}{x_{\max} - x_{\min}}\right)^2
+      $$ {#eq-scaledNMSE_X_loss}
+
+    - *Noisy infection data*: negative-binomial negative log-likelihood (NLL) with $φ$ estimated jointly as $\log φ$ [CITE the phi = 1/sqrt r reference].
+    - We used a numerically stable form of the negative binomial likelihood (Stirling form for $r ≥ 10$, as in R's `lgammacor` [CITE]), because the naive form made $φ → 0$ spuriously attractive (18-27% of seeds blew up [TODO: check this number / which settings I want to refer to here]) due to rounding errors and the code not being able to store enough digits [TODO: rephrase this].
+    - The negative binomial NLL is given by,
+      $$
+      L^X_{NB}(\theta) = \sum_{t=1}^{T}\Big[(x_t + r)\,\operatorname{log1p}\!\left(\tfrac{\hat{x}_t(\theta)}{r}\right) - x_t\log\hat{x}_t(\theta) - A(x_t, r)\Big]
+      $$
+
+      where
+
+      $$
+      A(x, r) =
+      \begin{cases}
+      \log\Gamma(x + r) - \log\Gamma(r) - x\log r, & r < 10 \\[4pt]
+      \left(r + x - \tfrac{1}{2}\right)\operatorname{log1p}\!\left(\tfrac{x}{r}\right) - x + s(r + x) - s(r), & r \ge 10
+      \end{cases}
+      $$
+
+    - The derivation of the Stirling formula and alternative solutions that were explored can be found in the SI.
+
+    - *Noisy contact data*: [DECISION: specify a noise model for contact data] lognormal/gamma NLL
+      $$
+      L^X_{LN/G}(\theta) = ...
+      $$
+
+  - Therefore the the training objective for each of the models is to minimise the following loss functions respectively:
+    - Main UDE model - no noise: $L = L^I_{MSE} + L_{\text{reg}}$
+    - Main UDE model - noisy infection data: $L = L^I_{NB} + L_{\text{reg}}$
+    - Behavioural UDE models - no noise: $L = L^I_{MSE} + L^C_{MSE} + L_{\text{reg}}$
+    - Behavioural UDE models - noise infection and contact data: $L = L^I_{NB} + L^C_{LN/G} + L_{\text{reg}}$
+
+  - Key references: [@epinow2; @stan_prior_choice; @schmid2026wastewater].
+
+
+- **Training.**
+  - The ODE is solved with AutoTsit5(Rosenbrock23()) at default tolerances (reltol 10⁻³), chosen from a comparison of solvers and tolerances to balance performance and computational efficiency (further details in the SI). This is a non-stiff solver that can switch to using a stiff solver when necessary.
+  - Our neural network parameters are randomly initialised using Lux.jl's default initialisation.
+  - In the noisy data case, we initialise $φ$ from a log-uniform distribution on $[10^{-3}, 1]$ [TODO: A sensitivity analysis on the choice of initialisation range for $\phi$ can be found in the SI, or reference?].
+  - In the behavioural model 1, we initialise $ρ$ from a uniform distribution on $[0, 0.25]$. A sensitivity analysis on the choice of the initialisation range for $ρ$ can be found in the SI [TODO: I only tested between 0 and 1 so try otgher bounds, or calculation ? rho = beta/c0 so roughly what is feasible].
+  - [DECISION: In behavioural model 3 we initialise $\tau$ from...]
+  - In the behavioural models, initial values are redrawn if the initial loss exceeds $10⁴$ (following [@kuwaharaPredictingCOVID19Pandemic2023]), which cut failed fits from 38% to 3%, further details in the SI.
+  - We train each initialisation of our UDE using the Adam optimiser [@kingmaAdamMethodStochastic2017] with learning rate $\eta = 10⁻³$ for 2,500 iterations, followed by the L-BFGS optimiser [@zotero-item-1591] with $m=10$ previous iterations stored, for up to 2,000 iterations [TODO: justify parameter choices / use Optuna].
+  - At each step we use gradients calculated by automatic differentiation through the ODE solver (Zygote, SciMLSensitivity).
+  - We use different train / validation splits for the task of recovery and forecasting respectively:
+    - *Recovery*: Every 5th day is held out for validation
+    - *Prediction*: [TODO: The last 28 days are held out for validation. Where 28 days of training data are not available, we take the last 20% as validation.]
+  - In both cases, we keep the parameters that minimise the training objective on the validation set across both optimiser stages (note that this validation loss includes regularisation).
+  - If LBFGS throws an error, we return the best parameters found so far.
+  - Alternative train / validation splits were explored and can be found in the SI
+
+- **Multistart.**
+  - We trained 100 random initialisations per location and functional form.
+  - Some UDE fits fail because the UDE system becomes stiff making the loss landscape rough. Our parameters get stuck in a local minima rather than a global minima, causing the loss to plateau and LBFGS to stop early. 
+  - We did some diagnostics and found that it was hard to identify which initialisations will fail during training, and that we could only identify them retrospectively looking at the validation loss and the resulting curves, more information in the SI [TODO: check with Nina whether this is correct explanation, find a citation, refine what will go in the SI, add this in discussion as future work?] [@CurrentStateOpena].
+  - Therefore, we chose to train multiple initialisations and retain only those that came within a certain threshold. [TODO: If any initialisations were rejected, we re-initialised them until we formed an ensemble of 100 UDEs that are all good fits to the training data.]
+  - We also discarded initialisations whose 3-year forecast exceeded the population.
+  - The thresholds were chosen heuristically as follows [CHECK: do I include reglarisation here?]:
+    - Main UDE model - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$
+    - Main UDE model - noisy infection data: $L_{NB}^{I_{\text{val}}}(\theta) < 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})$ of the best initialisation
+    - Behavioural UDE models - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$ and $L_{MSE}^{c_{\text{val}}}(\theta) < 10^{-3}$
+    - Behavioural UDE models - noise infection and contact data: $L_{NB}^{I_{\text{val}}}(\theta) < 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})$ of the best initialisation and $L_{LN/G}^{c_{\text{val}}}(\theta) < 10 \cdot L_{LN/G}^{c_{\text{val}}}(\theta_\text{best})$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
+  - [DECISION: this rule was chosen heuristically and I thought about this and other options a bit but not very formally. Should this be included in the SI or the discussion as a direction for future work?]
+  - The retained ensemble gives the UDE's predictive distribution, so its uncertainty reflects optimisation rather than statistical uncertainty. [DECISION: do we want to think about uncertainty more -> or add in the discussion as a direction for future work?]
+:::
+
+### Symbolic regression
+
+::: {.callout-note title="Plan"}
+- **We applied symbolic regression to each retained trained network to find an analytical form of β(I).**
+  - We attempted to recover the true functional form used in the data generation by applying symbolic regression to the trained neural network in the main UDE model.
+  - We evaluated the network at 1,000 equally spaced points of I/N on [0, 1] and fitted SymbolicRegression.jl with operators +, −, ×, ÷ and exp (100 iterations, 15 populations of 50, deterministic, single-threaded) [@cranmerInterpretableMachineLearning2023].
+  - We tested several other setting configurations (maxsize, parsimony, complexity of constants) and also the range over which we evaluated the network (further details in the SI [TODO: formalise this]).
+  - The final settings we chose were: maxsize 14, parsimony 2, complexity of constants 2 and we evaluated on [0, 1] (further details in the SI).
+  - The algorithm outputs a Pareto frontier, where each expression is a trade-off between accuracy and complexity.
+  - The selected expression is SymbolicRegression.jl's default choice from the Pareto front simplified and rounded to 3 significant figures.
+  - We put the expression back into the SEIRD model (SEIRD+SR) and evaluated it in the same way as the UDE.
+  - [TO DO: SR has only been run on beta_exp (test runs); running on rational and mixed, and on production UDE fits].
+- **We classified each selected expression against the true form.**
+  - We classified each of the equations output by SymbolicRegression.jl based on the expression trees and coefficients. These cateorgories difered for each functional form:
+    -*Exponential*: exact form (coefficients within ±20%), exact form with coefficients off, true form plus a correction term, perturbed exponent, other
+    - *Rational*: [TODO: look at results that we get]
+    - *Mixed*: [TODO: look at results that we get]
+  - We separated search failure, when the true form never appears on the Pareto front,from selection failure, where the true form appears on the front but is not selected.
+:::
+
+### Baseline and evaluation
+
+::: {.callout-note title="Plan"}
+- **We compared every model with two baselines: an SEIRD model with a single constant β₀, and an SEIRD model with a transmission rate that follows a random walk.**
+  - [DECISION: do we need this baseline if we have the RW?] In the constant β₀ case, the baseline is constructed by fitting an SEIRD model with the same epidemiological parameters and initial conditions as the UDE, estimating the single constant scalar transmission-rate with the same two-stage optimiser.
+  - [TODO: at the moment in the noisy case phi is also fitted -> remove this]
+  - We evaluate uncertainty using a Laplace/delta-method approximation at the fitted optimum: the standard nonlinear least-squares delta method for noise-free data, and the inverse Hessian of the negative binomial log-likelihood for noisy data.
+  - To compare against the UDE ensemble, we draw $N_\text{draws}$ samples from a normal distribution with mean equal to the optimised scalar $\hat{\beta}_0$ and standard deviation equal to the estimated standard error, where $N_\text{draws}$ is equal to the number of seeds retained after multistart for the UDE [THOUGHTS: will N alway equal 100 with this 'rejection' sampling method I'm going to try?].
+  - This baseline allows us to see whether the UDE model is able to recover time-varying properties.
+  - [TODO: In the random walk baseline, we replace $\beta$ in the ODE system with a random walk. We then fit the model using NUTS from Turing.jl and make daily predictions.]
+  - [DECISION: uncertainty for the RW?]
+  - [THOUGHTS: alternatively we could compare 4 models - RW beta where beta continues to walk, random walk beta where beta is fixed at it's last value, UDE where beta continues to vary over time, and UDE where beta is fixed at its last value]
+  - [THOUGHTS: how do we evaluate uncertainty? should we just take our best NN, or the NN that first reaches below our threshold, and then evaluate uncertainty somehow?]
+- **We scored the infection trajectory and the recovered β with the continuous ranked probability score (CRPS) over the retained ensemble.**
+  - The continuous ranked probability score (CRPS) is a proper scoring rule that generalises the MSE to probabilistic forecasts, rewarding both calibration and sharpness [@gneitingStrictlyProperScoring2007]. 
+  - It can be applied to log-transformed data [@bosseScoringEpidemiologicalForecasts2023] to avoid peak-dominated comparisons across trajectories and prevalence values.
+  - We score infections on the log scale and $β$ on the linear scale.
+  - [TODO: I am not sure this is done consistently across the whole project at the moment] $β$ is scored against the truth on a grid of I/N over four ranges: observed (up to the maximum $I/N$ seen during training), epidemic (up to the true peak $I/N$), out-of-sample epidemic (up to the twice the true peak $I/N$) and full out-of-sample ([0, 1]).
+  - We report the relative CRPS, the ratio of CRPS of the UDE to the baseline:
+
+  $$
+  rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
+  $$
+
+  with $rCRPS < 1$ indicating the UDE outperforms the baseline.
+  - Where we pool across functional forms, locations, forecast horizons, noise levels or training lengths, we report the ratio of the mean CRPS of the UDE to the mean CRPS of the baseline, rather than the mean of the rCRPS values, to avoid biasing the results [TODO: citation from Kaitlyn].
+  - We also report peak timing and peak size errors.
+  - Key references: [@bracher2021].
+:::
+
+  - Figure 3 (planned): schematic of the pipeline: synthetic data → UDE → trained network β̂(I) → symbolic regression → SEIRD+SR → evaluation against the baseline.
+
+### Experiments
+
+::: {.callout-note title="Plan"}
+- **Ideal conditions.** All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.
+- **Observation noise.** The same at 10 noise levels (0–0.4), 365 days of training data.
+- **Limited training data.** Noise-free data truncated at 19 training lengths (7–200 days), with 1–4 week forecasts from the end of training; data exposure expressed as % of the time to peak seen (100 × training length / peak day).
+- **Behavioural data.** Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.
+- [DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.
+- All experiments run in the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
+:::
+
+### Implementation
+
+::: {.callout-note title="Plan"}
+- We used Julia with DifferentialEquations.jl, Lux.jl, Optimization.jl, SciMLSensitivity.jl, Zygote.jl and SymbolicRegression.jl, and DrWatson for project management, on the LSHTM HPC cluster.
+- Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].
+- [TO DO] Make the repository public with a README that reproduces every figure, and get one group member to review it (group manual requirement).
+:::
+
+## Results
+
+::: {.callout-note title="Plan"}
+Every section has one summary figure; per-location figures go in the SI (or a website).
+Functional form is a stratifier: each figure has one panel per form with shared axes, collapsed to one panel if the forms behave the same.
+Only rCRPS is plotted, with a reference line at 1, and aggregates are ratios of means.
+All numbers below are placeholders from the upgrading report or test runs and must be replaced from the production sweep.
+:::
+
+### Ideal conditions: the UDE recovers the infection trajectory and β(I)
+
+::: {.callout-note title="Plan"}
+- **The UDE reproduced the infection trajectory and β(I) in almost every location and form.**
+  - Upgrading report: the UDE beat the baseline in 50/51 locations for every form on infections (geometric mean rCRPS 0.010 exp, 0.022 rational, 0.010 mixed); test rerun with the final solver: median infection rCRPS 0.0044 (exp), 0.0096 (rational), 0.0057 (mixed).
+  - The only location where it did not was AK, where rCRPS ≈ 1 because the response is so weak that a constant β is nearly correct.
+  - Figure 3 (planned): "(A) Infection trajectories and (B) β against I/N for five example locations, showing the retained ensemble, its median and the constant-β baseline. (C) rCRPS by location for infections and β, one panel per form."
+  - [TO DO: production numbers]
+- **β(I) was recovered within the observed prevalence range, but less reliably beyond it.**
+  - β rCRPS: observed range median 0.010 / 0.025 / 0.014 (exp / rational / mixed) vs out of sample 0.016 / 0.12 / 0.043 [test runs].
+  - The rational form was hardest out of sample (TX rCRPS 1.21), because its slower decay is hard to tell apart from the others within the observed range.
+  - Pointwise rCRPS against prevalence dips where the baseline's constant β crosses the true β, as expected, and rises steadily beyond the observed range (upgrading Fig 5; move to SI).
+- **The UDE recovered peak timing and size in all but one location.**
+  - Figure (SI or panel D of Figure 3): recovered vs true peak day and peak size.
+  - [TO DO: production numbers]
+- **Few fits failed, and failures were optimiser plateaus.**
+  - After fixing a bug that estimated δ and the population jointly, 0% of seeds were infeasible with the chosen solver.
+  - The worst seeds (e.g. AZ, CA) collapse to a constant β on a validation-loss plateau where L-BFGS stops early; the same seeds escape on another machine because of floating-point differences, so failure depends on knife-edge optimiser behaviour, not the starting weights.
+  - The multistart cut removes these, and [x]% of seeds were retained on average [TO DO after the multistart decision].
+:::
+
+### Symbolic regression keeps forecast performance but does not reliably identify the true form
+
+::: {.callout-note title="Plan"}
+- **Replacing the network with its symbolic expression kept forecast performance.**
+  - Upgrading: SEIRD+SR beat the baseline in 47/48 locations (geometric mean infection rCRPS 0.009), and its CRPS relative to the UDE was 0.90 (32/48 locations better than the UDE).
+  - [CHECK] The upgrading report calls this a "small performance cost", but a ratio below 1 means SEIRD+SR was slightly better than the UDE; fix the wording.
+  - Figure 4 (planned): "(A) rCRPS of SEIRD+SR against the baseline and against the UDE, by form. (B) Complexity of selected expressions, with the true complexity marked. (C) Share of fits by outcome: exact, true form plus correction, perturbed exponent, other."
+- **The true form was often found but rarely selected.**
+  - With a large maximum size (30), the true form was on the Pareto front in 55–69% of fits but almost never selected (≈0%); with the upgrading settings, selected expressions had complexity 10–20 (mode 17) against a true complexity of 8.
+  - The true form was never found in ~31% of fits in every setting, so search failure is constant and selection is the weak point.
+  - Restricting maxsize to 10 with constant complexity 3 recovered the exact form in 65–67% of fits, but only because the true form then becomes the most complex expression allowed, which would not be known in practice.
+  - With the chosen settings (maxsize 14), [x]% of fits recovered the exact form [TO DO].
+- **The true form is not identifiable from the observed prevalence range.**
+  - Within the observed range many expressions of different complexity give near-identical curves, so SR cannot be expected to pick the true one without more data or stronger priors.
+  - Fitting SR on [0, 1] rather than the observed range gave better out-of-sample β, because the network supplies the curve beyond the data.
+  - Multistart removes seeds evenly across complexities, and the best-fitting networks are not the ones whose SR expressions are best.
+  - [TO DO] Results for the rational and mixed forms.
+:::
+
+### Observation noise
+
+::: {.callout-note title="Plan"}
+- **[TO DO: production results not yet available] Performance degraded with noise but the UDE still beat the baseline at every noise level tested.**
+  - Upgrading (MA only): infection rCRPS stayed far below 1 at all levels up to 0.4, while the UDE's absolute CRPS rose about tenfold; test runs (MA, exp): rCRPS 0.013 (noise 0) to 0.011 (noise 0.2).
+  - β recovery out of sample became more variable at higher noise.
+  - Figure 5 (planned): "rCRPS against noise level for infections and β (observed / epidemic / full range), one panel per form; dots are locations, with the share of locations where rCRPS < 1 underneath."
+- **The dispersion φ was recovered when fits converged.**
+  - Converged fits estimated φ within ~2–8% of the truth (e.g. 0.098–0.10 for a true 0.1) [CHECK on production].
+  - A minority of fits diverge to very large φ, using noise to explain a poor fit; these are mostly in the worst half and are removed by multistart.
+- [TO DO] Noisy-data plots across all locations and forms.
+- [DECISION] Include the MSE-on-noisy-data ablation (separating the loss effect from the noise effect), as planned in the upgrading report?
+:::
+
+### Limited training data
+
+::: {.callout-note title="Plan"}
+- **The UDE needed data from part of the growth phase before it beat the baseline.**
+  - Upgrading: performance was comparable to or worse than the baseline with less than ~42 days of training data, and better after that.
+  - Test runs (exp, 21 locations): median infection rCRPS 1.46 at 7 days (no location won), 0.57–0.99 for 14–49 days, 0.10 at 56 days and ≤0.012 from 77 days.
+  - Express as % of the time to peak seen, so locations with different peak days can be compared: "the UDE beats the baseline once training covers [x]% of the time to peak".
+  - Figure 6 (planned): "(A) Forecast rCRPS (pooled over 1–4 week horizons) against % of time to peak seen, one panel per form; dots are locations coloured by peak day, with the share of locations won underneath. (B) The same by forecast horizon."
+- **β was recovered first in the observed range and later across the whole epidemic.**
+  - With short training windows β rCRPS was above 1 in the observed range (1.1–4.8 for 14–49 days), because the network extrapolates poorly from little curvature.
+  - Figure 7 (planned): "β rCRPS against % of time to peak seen for the observed, epidemic and full ranges."
+- **The UDE predicted the peak about one week before it happened.**
+  - Upgrading (MA): the median predicted peak day matched the truth from ~56 days of training (true peak day 63), while the baseline overestimated peak size at every training length.
+  - Figure 8 (planned): "Error in predicted peak timing and size against % of time to peak seen, UDE vs baseline."
+  - [TO DO] "Matches the baseline at 1 week, beats it at 4 weeks" (hypothesis in the draft results section).
+- **The functional forms differed little once each location's data were the same.**
+  - Paired location-by-location differences between forms (Figure SI).
+  - [TO DO] Whether the conclusions change when 7 and 14 days are excluded from pooling (sensitivity check).
+  - [CHECK] AR (peak day 312) blows up and dominates ratio-of-means aggregates; decide how to report it.
+:::
+
+### Observing contacts
+
+::: {.callout-note title="Plan"}
+- **Adding the contact stream let model 1 recover both contacts and the transmission scaling ρ.**
+  - Model 1 fit infections, contacts and β within the training data, and ρ̂ was within ~0.1% of the truth (test runs, exp form).
+  - Model 2 recovered β at baseline contacts within 1.7% (exp), 2.3% (rational) and 6.3% (mixed).
+- **The learned contact response extrapolated poorly to unseen prevalence.**
+  - Above the observed peak, or with prevalence falling, reconstructed contacts drop to zero, and g has not learned that it does not depend on I directly.
+  - For the rational and mixed forms the contact network is not unique unless c equals the true c(I).
+- **Training the behavioural models was harder.**
+  - The relative multistart rule kept only ~10 of 100 seeds; plateaus (ρ̂ ≈ half the truth) and solve failures (contacts freezing or collapsing) were the two failure types.
+- [TO DO] Compare with the UDE without behavioural data on the same noise and limited-data settings: does observing contacts let the model beat the baseline earlier?
+:::
+
+## Discussion
+
+::: {.callout-note title="Plan"}
+- **Summary.**
+  - A UDE with a small network learned a prevalence-dependent transmission rate from infection data alone in almost every synthetic epidemic, beating a constant-β model by about two orders of magnitude in CRPS.
+  - Symbolic regression turned this into an expression with similar forecast performance, but the true expression was rarely selected.
+  - The method stayed better than the baseline under observation noise, and needed a share of the growth phase before it helped.
+- **What the symbolic regression result means for interpretability.**
+  - The failure to recover the exact form is a property of the data, not only of the algorithm: over the observed prevalence range the three forms, and many others, are nearly indistinguishable.
+  - So an SR expression should be read as one of many adequate descriptions of the response within the data, not as the mechanism; claims beyond the observed range need more data (several waves or locations) or prior knowledge.
+  - The selection step is the weak point; alternatives such as information criteria, cross-validation or seed-level stability across the ensemble could be tested.
+  - Key references: [@cranmer2023pysr; @chesebro2025; @rojascampos2023].
+- **Comparison with other work.**
+  - @kuwahara2023 learned a behaviour–mobility relationship but without SR or a test of limits; @rojascampos2023 found SINDy on an epidemic UDE made little difference; @schmid2026wastewater learned time-varying transmission from wastewater.
+  - Alternatives that could do the same job: splines, Gaussian processes, basis-function or equation-learning networks, and partially specified models [@wood2001; @frost_partiallyspecified].
+- **Strengths and limitations.**
+  - Strengths: known ground truth, 51 realistic locations, three forms, proper scoring and a large multistart.
+  - Synthetic data match the model structure exactly (all other parameters known), so this is a best case.
+  - Noise and limited data were tested separately, not together; observation bias (under-reporting, delays) was not modelled.
+  - Behaviour responds only to prevalence, homogeneously and without delay, with no policy, media or fatigue effects.
+  - The uncertainty is the spread of an optimisation ensemble, not a posterior.
+  - The constant-β baseline is a weak comparator; [DECISION] depending on the baseline chosen, the comparison with a time-varying baseline goes here or in the main results.
+  - Training is sensitive to floating-point differences between machines.
+- **Further work.**
+  - Real data: UK COVID-19 incidence with CoMix contact data and policy stringency as an exogenous input, and a memory variable for delayed risk perception (next paper).
+  - Transfer of the learned response between countries.
+  - Responses to hospitalisations or deaths rather than prevalence; combined noise and limited data.
+- **Conclusions.**
+  - UDEs can learn an unknown behavioural response from epidemic data, but what they learn is reliable only within the range of prevalence they have seen, and the symbolic form they suggest is one of many.
+:::
+
+## Supporting information (planned)
+
+::: {.callout-note title="Plan"}
+- S1: Data-generation parameters for every location (R₀, π₀, δ, ζ, N, c₀, ρ, peak day).
+- S2: Per-location figures for all forms (infections, β(t), β(I/N)): upgrading Figs 9–20, regenerated from production.
+- S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison).
+- S4: Multistart: retention rules compared, stability with 100 / 500 / 1000 seeds (10 locations), and solver diagnostics of failing seeds.
+- S5: Negative-binomial likelihood variants (unbounded, bounded, BigFloat, Poisson switch, stable): blow-up rates and runtime.
+- S6: Symbolic regression settings sweep (25 settings): rCRPS, complexity, search vs selection failure, best-seed equations.
+- S7: Noise: per-location and per-noise-level figures; estimated φ.
+- S8: Limited data: horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.
+- S9: [DECISION] Multiple-dataset model, if kept.
+- S10: Behavioural-data model settings (ΔI scaling, contact input scaling, contact loss weighting, re-initialisation, ρ prior, optimiser step size).
+:::
+
+## Funding {.appendix}
+
+UKHSA–LSHTM PhD Scholarship. [TO DO: grant details.]
+
+## Data and software availability {.appendix}
+
+[TO DO: GitHub repository and Zenodo DOI.]
+
+## AI disclosure {.appendix}
+
+[TO DO]
+
+## References {.unnumbered}

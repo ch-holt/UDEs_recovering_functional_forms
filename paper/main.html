@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Charlotte Holt">
+<meta name="author" content="Daniela De Angelis">
+<meta name="author" content="Sebastian Funk">
+<meta name="dcterms.date" content="2026-12-02">
+
+<title>Title to be chosen</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="main_files/libs/clipboard/clipboard.min.js"></script>
+<script src="main_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="main_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="main_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="main_files/libs/quarto-html/popper.min.js"></script>
+<script src="main_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="main_files/libs/quarto-html/anchor.min.js"></script>
+<link href="main_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="main_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="main_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="main_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="main_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="main.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></div>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Title to be chosen</h1>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Authors</div>
+  <div class="quarto-title-meta-heading">Affiliations</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Charlotte Holt </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            London School of Hygiene &amp; Tropical Medicine
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Daniela De Angelis </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            UK Health Security Agency
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Sebastian Funk </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            London School of Hygiene &amp; Tropical Medicine
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 2, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+FIRST DRAFT OUTLINE (2026-11-23), written for sharing with collaborators before any prose.
+Following the epiforecasts group manual: one top-level bullet = one paragraph,
+written as the statement that paragraph will make, with 2–3 supporting points underneath.
+
+Markers:
+  [TO DO]     result or analysis still pending
+  [DECISION]  scope or method choice not yet made (to discuss with Seb / Dani / Nina)
+  [CHECK]     number or claim to verify before it goes in the paper
+
+All numbers below come from the upgrading report (Sept 2026) or from TEST runs
+(data/exp_pro/sims/test/..., Sept–Nov 2026). They must be replaced by numbers
+from the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
+Citation keys are placeholders; reference.bib does not exist yet.
+-->
+<section id="abstract" class="level2">
+<h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Problem.</strong> How people change their behaviour in response to an epidemic alters transmission and limits the accuracy of epidemic forecasts, but the functional form of this response is unknown and is usually imposed by assumption.</li>
+<li><strong>Method.</strong> We embedded a neural network for a prevalence-dependent transmission rate β(I) in a SEIRD model, a universal differential equation (UDE), trained it on synthetic epidemics in 51 US locations generated from three known behavioural response functions, and applied symbolic regression to the trained network to recover an analytical form.</li>
+<li><strong>Key results.</strong> [TO DO: final numbers] Under ideal conditions the UDE outperformed a constant-β baseline in ~98% of location–form combinations, for both the infection trajectory and β(I); symbolic regression kept this performance but recovered the exact true expression only under restrictive search settings, because many expressions fit equally well over the observed prevalence range; performance held under negative-binomial observation noise up to [x] and needed about [x] days ([x]% of the time to peak) of data before beating the baseline. [TO DO: one clause on whether also observing a synthetic contact-rate stream improved recovery and forecasts.]</li>
+<li><strong>Significance.</strong> UDEs can learn an unknown behavioural response from epidemic data alone, but the learned function is only reliable within the range of prevalence observed, which sets out where this approach can and cannot be used before applying it to real behavioural data.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>The gap.</strong>
+<ul>
+<li>Most hybrid mechanistic–machine learning methods enhance the epidemiological parts of the model <span class="citation" data-cites="ye2025hybrid">(<a href="#ref-ye2025hybrid" role="doc-biblioref"><strong>ye2025hybrid?</strong></a>)</span>.</li>
+<li>They give little attention to socio-behavioural mechanisms and integrate little big data <span class="citation" data-cites="ye2025hybrid">(<a href="#ref-ye2025hybrid" role="doc-biblioref"><strong>ye2025hybrid?</strong></a>)</span>.</li>
+<li>Universal differential equations (UDEs) have been a promising way to combine mechanistic understanding with machine learning in many application areas.</li>
+<li>Their use for behavioural modelling in infectious disease epidemiology is underexplored, with only one application to date <span class="citation" data-cites="kuwahara2023">(<a href="#ref-kuwahara2023" role="doc-biblioref"><strong>kuwahara2023?</strong></a>)</span>.</li>
+<li>That application did not use the scalability of the neural network to include high-dimensional behavioural data <span class="citation" data-cites="kuwahara2023">(<a href="#ref-kuwahara2023" role="doc-biblioref"><strong>kuwahara2023?</strong></a>)</span>.</li>
+<li>It also did not recover the symbolic form of the behavioural response <span class="citation" data-cites="kuwahara2023">(<a href="#ref-kuwahara2023" role="doc-biblioref"><strong>kuwahara2023?</strong></a>)</span>.</li>
+<li>Key references: <span class="citation" data-cites="ye2025hybrid kuwahara2023">(<a href="#ref-ye2025hybrid" role="doc-biblioref"><strong>ye2025hybrid?</strong></a>; <a href="#ref-kuwahara2023" role="doc-biblioref"><strong>kuwahara2023?</strong></a>)</span>.</li>
+</ul></li>
+<li><strong>Context.</strong>
+<ul>
+<li>Behaviour is usually added to epidemic models as a feedback loop in which transmission depends on a model state, through game or utility theory, or through the spread of information or opinion <span class="citation" data-cites="hamilton2024">(<a href="#ref-hamilton2024" role="doc-biblioref"><strong>hamilton2024?</strong></a>)</span>.</li>
+<li>Feedback-loop models with prevalence-dependent transmission forecast better than models with a constant transmission rate <span class="citation" data-cites="rahmandad2022 menda2021reactive pant2025">(<a href="#ref-rahmandad2022" role="doc-biblioref"><strong>rahmandad2022?</strong></a>; <a href="#ref-menda2021reactive" role="doc-biblioref"><strong>menda2021reactive?</strong></a>; <a href="#ref-pant2025" role="doc-biblioref"><strong>pant2025?</strong></a>)</span>.</li>
+<li>Pure machine learning forecasts lack interpretability, overfit and need large data sets, while mechanistic models need every process to be specified <span class="citation" data-cites="rahimi2023 rackauckas2020universal">(<a href="#ref-rahimi2023" role="doc-biblioref"><strong>rahimi2023?</strong></a>; <a href="#ref-rackauckas2020universal" role="doc-biblioref"><strong>rackauckas2020universal?</strong></a>)</span>.</li>
+<li>Hybrid models combine the two, either by penalising the ODE residual in the loss (physics-informed neural networks) or by replacing one unknown term with a machine learning component inside a numerically solved ODE <span class="citation" data-cites="ye2025hybrid">(<a href="#ref-ye2025hybrid" role="doc-biblioref"><strong>ye2025hybrid?</strong></a>)</span>.</li>
+<li>A UDE does the latter with a neural network, trained through the ODE solver, so the other parameters keep their epidemiological meaning <span class="citation" data-cites="rackauckas2020universal">(<a href="#ref-rackauckas2020universal" role="doc-biblioref"><strong>rackauckas2020universal?</strong></a>)</span>.</li>
+<li>Neural networks scale better than splines or Gaussian processes as inputs are added, which matters once behavioural data streams are included <span class="citation" data-cites="wood2001 rasmussen2006">(<a href="#ref-wood2001" role="doc-biblioref"><strong>wood2001?</strong></a>; <a href="#ref-rasmussen2006" role="doc-biblioref"><strong>rasmussen2006?</strong></a>)</span>.</li>
+<li>Symbolic regression can turn a trained network into a closed-form expression, and fitting it to the network’s input–output pairs works better than fitting it to the whole system or to noisy data directly <span class="citation" data-cites="rackauckas2020universal chesebro2025">(<a href="#ref-rackauckas2020universal" role="doc-biblioref"><strong>rackauckas2020universal?</strong></a>; <a href="#ref-chesebro2025" role="doc-biblioref"><strong>chesebro2025?</strong></a>)</span>.</li>
+<li>Evolutionary symbolic regression (SymbolicRegression.jl) needs no predefined library of terms, unlike sparse regression (SINDy), which suits response functions that are nonlinear in their parameters <span class="citation" data-cites="cranmer2023pysr brunton2016sindy">(<a href="#ref-cranmer2023pysr" role="doc-biblioref"><strong>cranmer2023pysr?</strong></a>; <a href="#ref-brunton2016sindy" role="doc-biblioref"><strong>brunton2016sindy?</strong></a>)</span>.</li>
+<li>Epidemic UDEs have learned quarantine rates, regional forces of infection and wastewater-informed transmission, and SINDy applied to an epidemic UDE changed its performance little <span class="citation" data-cites="dandekar2020quarantine rojascampos2023 schmid2026wastewater">(<a href="#ref-dandekar2020quarantine" role="doc-biblioref"><strong>dandekar2020quarantine?</strong></a>; <a href="#ref-rojascampos2023" role="doc-biblioref"><strong>rojascampos2023?</strong></a>; <a href="#ref-schmid2026wastewater" role="doc-biblioref"><strong>schmid2026wastewater?</strong></a>)</span>.</li>
+<li>Key references: <span class="citation" data-cites="rackauckas2020universal ye2025hybrid cranmer2023pysr brunton2016sindy chesebro2025 philipps2025 dandekar2020quarantine rojascampos2023 schmid2026wastewater">(<a href="#ref-rackauckas2020universal" role="doc-biblioref"><strong>rackauckas2020universal?</strong></a>; <a href="#ref-ye2025hybrid" role="doc-biblioref"><strong>ye2025hybrid?</strong></a>; <a href="#ref-cranmer2023pysr" role="doc-biblioref"><strong>cranmer2023pysr?</strong></a>; <a href="#ref-brunton2016sindy" role="doc-biblioref"><strong>brunton2016sindy?</strong></a>; <a href="#ref-chesebro2025" role="doc-biblioref"><strong>chesebro2025?</strong></a>; <a href="#ref-philipps2025" role="doc-biblioref"><strong>philipps2025?</strong></a>; <a href="#ref-dandekar2020quarantine" role="doc-biblioref"><strong>dandekar2020quarantine?</strong></a>; <a href="#ref-rojascampos2023" role="doc-biblioref"><strong>rojascampos2023?</strong></a>; <a href="#ref-schmid2026wastewater" role="doc-biblioref"><strong>schmid2026wastewater?</strong></a>)</span>.</li>
+</ul></li>
+<li><strong>What we did.</strong>
+<ul>
+<li>We simulated epidemics in 50 US states and DC from a SEIRD model with three known prevalence-dependent transmission rates (exponential, rational and mixed), using parameters fitted to state-level COVID-19 mortality <span class="citation" data-cites="pant2025">(<a href="#ref-pant2025" role="doc-biblioref"><strong>pant2025?</strong></a>)</span>.</li>
+<li>We replaced the transmission rate with a small neural network of prevalence, trained the resulting UDE on each epidemic, and applied symbolic regression to the trained network to recover an analytical form.</li>
+<li>We compared the UDE and the symbolic expression with a SEIRD model with constant transmission, using the CRPS of the infection trajectory and of the recovered transmission rate.</li>
+<li>We then degraded the data, adding negative-binomial observation noise and shortening the training period, to find where the method stops working.</li>
+<li>We also fitted two UDEs that observe a synthetic contact rate, to test whether behavioural data improve recovery and forecasts.</li>
+<li>This sets out the conditions under which the approach is worth applying to real behavioural data, which we do in a following paper.</li>
+<li>Key references: <span class="citation" data-cites="pant2025 rackauckas2020universal cranmer2023pysr gneiting2007">(<a href="#ref-pant2025" role="doc-biblioref"><strong>pant2025?</strong></a>; <a href="#ref-rackauckas2020universal" role="doc-biblioref"><strong>rackauckas2020universal?</strong></a>; <a href="#ref-cranmer2023pysr" role="doc-biblioref"><strong>cranmer2023pysr?</strong></a>; <a href="#ref-gneiting2007" role="doc-biblioref"><strong>gneiting2007?</strong></a>)</span>.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="methods" class="level2">
+<h2 class="anchored" data-anchor-id="methods">Methods</h2>
+<section id="mechanistic-model-and-behavioural-response-functions" class="level3">
+<h3 class="anchored" data-anchor-id="mechanistic-model-and-behavioural-response-functions">Mechanistic model and behavioural response functions</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>We used an SEIRD model with a prevalence dependent feedback loop.</strong></li>
+<li>We use an SEIRD (Susceptible, Exposed, Infectious, Recovered, Deceased) compartmental model with active population (N(t) = S(t) + E(t) + I(t) + R(t)), governed by:</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{dS}{dt} &amp;= -\beta(I(t))\frac{S(t)I(t)}{N(t)}, \\
+\frac{dE}{dt} &amp;= \beta(I(t))\frac{S(t)I(t)}{N(t)} - \sigma E(t), \\
+\frac{dI}{dt}&amp;= \sigma E(t) - (\gamma+\delta)I(t), \\
+\frac{dR}{dt} &amp;= \gamma I(t), \\
+\frac{dD}{dt}&amp;= \delta I(t)
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(\sigma\)</span> is the inverse of the latent period, <span class="math inline">\(\gamma\)</span> is the recovery rate, and <span class="math inline">\(\delta\)</span> is the disease-induced mortality rate.</p>
+<ul>
+<li><p>Endogenous behaviour is incorporated via a time-varying transmission rate <span class="math inline">\(\beta(I(t))\)</span>, reflecting adaptive protective behaviours in the population [TODO: ADD CITATION].</p></li>
+<li><p><strong>We used three ground-truth forms of β(I), taken from <span class="citation" data-cites="pantParadoxNeglectingChanges2025">(<a href="#ref-pantParadoxNeglectingChanges2025" role="doc-biblioref">Pant et al. 2025b</a>)</span>.</strong></p></li>
+<li><p>We explore three generating functional forms <span class="citation" data-cites="pantParadoxNeglectingChanges2025">(<a href="#ref-pantParadoxNeglectingChanges2025" role="doc-biblioref">Pant et al. 2025b</a>)</span>:</p></li>
+</ul>
+<p><strong>Exponential form:</strong></p>
+<p><span id="eq-expform"><span class="math display">\[
+\beta(I(t)) = \beta_0 e^{-\zeta \delta I(t)}
+\tag{1}\]</span></span></p>
+<p><strong>Rational form:</strong></p>
+<p><span id="eq-rationalform"><span class="math display">\[
+\beta(I(t)) = \frac{\beta_0}{1+\zeta \delta I(t)}
+\tag{2}\]</span></span></p>
+<p><strong>Mixed form:</strong></p>
+<p><span id="eq-mixedform"><span class="math display">\[
+\beta(I(t)) = \frac{\beta_0 e^{-\zeta \delta I(t)}}{1+\zeta \delta I(t)}
+\tag{3}\]</span></span></p>
+<p>where <span class="math inline">\(\beta_0\)</span> is the baseline transmission-rate in the absence of behavioural response and <span class="math inline">\(\zeta\)</span> is the strength of the behavioural response.</p>
+<ul>
+<li>A higher <span class="math inline">\(\zeta\)</span> corresponds to a bigger difference in the population’s behaviour when compared with the baseline.</li>
+<li>Each form is monotonically decreasing in prevalence, reflecting that higher prevalence leads to more protective behaviour and lower transmission.</li>
+<li>The rational form decays slowest, the exponential form faster, but the mixed form the fastest.</li>
+<li>The baseline transmission-rate is given by:</li>
+</ul>
+<p><span id="eq-baselinetransmission"><span class="math display">\[
+\beta_0 = R_0(\gamma + \delta)
+\tag{4}\]</span></span></p>
+<p>where <span class="math inline">\(R_0\)</span> is the basic reproduction number.</p>
+<ul>
+<li>When the strength of the behavioural response, <span class="math inline">\(\zeta = 0\)</span>, <span class="math inline">\(\beta(I(t)) = \beta_0\)</span>, analogous to a model that does not incorporate endogenous behaviour.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="synthetic-data" class="level3">
+<h3 class="anchored" data-anchor-id="synthetic-data">Synthetic data</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>We simulated epidemics for 50 US states and DC, using parameters fitted to real mortality data so that trajectories were realistic and varied.</strong>
+<ul>
+<li><span class="math inline">\(R₀\)</span>, initial prevalence <span class="math inline">\(π₀\)</span>, <span class="math inline">\(δ\)</span> and <span class="math inline">\(ζ\)</span> are weighted posterior medians from ABC-SMC fits to JHU CSSE state-level mortality <span class="citation" data-cites="JHU_csse">(<a href="#ref-JHU_csse" role="doc-biblioref"><em>Johns <span>Hopkins University Center</span> for <span>Systems Science</span> and <span>Engineering</span>, <span>“<span>COVID-19 Data Repository</span>.”</span></em>, n.d.</a>)</span>, using the pipeline of <span class="citation" data-cites="pant-github-code">(<a href="#ref-pant-github-code" role="doc-biblioref">Pant et al. 2025a</a>)</span>. Further details in the Supplementary Information (SI).</li>
+<li>Parameter estimation here is to create empirically grounded inputs for data generation rather than for epidemiological inference.</li>
+<li>For parameters that remain constant across locations we use fixed parameters from the literature based on early SARS-CoV-2 data; <span class="math inline">\(σ = 1/3\)</span> day⁻¹ and <span class="math inline">\(γ = 1/10\)</span> day⁻¹.</li>
+<li>We set our initial conditions to <span class="math inline">\(E(0) = 1, I(0) = \max(1, π₀N), R(0) = D(0) = 0\)</span> and use populations from JHU CSSE.</li>
+<li>Each trajectory is 365 days, solved with Vern7 at tolerance 1e-12.</li>
+<li>Across all 51 locations, the epidemic peak days range from 40 to 312 (most 40–106), and peak prevalence ranges from 0.09% to 39% of the population (median 16%).</li>
+<li>Details of the parameters and resulting epidemics generated for each location are in the SI.</li>
+<li>Parameters are summarised in <a href="#tbl-data-params" class="quarto-xref">Table&nbsp;1</a>.</li>
+</ul></li>
+</ul>
+<div id="tbl-data-params" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Parameters used to generate each epidemic trajectory. Location-specific values are the median (range) across the 51 locations.
+</figcaption>
+<div aria-describedby="tbl-data-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Parameter</th>
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\sigma\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(1/3\ \text{day}^{-1}\)</span></td>
+<td style="text-align: left;"><span class="citation" data-cites="pantParadoxNeglectingChanges2025 heTemporalDynamicsViral2020 lauerIncubationPeriodCoronavirus2020">(<a href="#ref-pantParadoxNeglectingChanges2025" role="doc-biblioref">Pant et al. 2025b</a>; <a href="#ref-heTemporalDynamicsViral2020" role="doc-biblioref">He et al. 2020</a>; <a href="#ref-lauerIncubationPeriodCoronavirus2020" role="doc-biblioref">Lauer et al. 2020</a>)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\gamma\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(1/10\ \text{day}^{-1}\)</span></td>
+<td style="text-align: left;"><span class="citation" data-cites="wolfelVirologicalAssessmentHospitalized2020 puhachSARSCoV2ViralLoad2023">(<a href="#ref-wolfelVirologicalAssessmentHospitalized2020" role="doc-biblioref">Wölfel et al. 2020</a>; <a href="#ref-puhachSARSCoV2ViralLoad2023" role="doc-biblioref">Puhach et al. 2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(E(0)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: left;"><span class="citation" data-cites="pantParadoxNeglectingChanges2025">(<a href="#ref-pantParadoxNeglectingChanges2025" role="doc-biblioref">Pant et al. 2025b</a>)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(R(0)\)</span>, <span class="math inline">\(D(0)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: left;"><span class="citation" data-cites="pantParadoxNeglectingChanges2025">(<a href="#ref-pantParadoxNeglectingChanges2025" role="doc-biblioref">Pant et al. 2025b</a>)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(N(0)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(4.47 \times 10^{6}\)</span> (<span class="math inline">\(5.79 \times 10^{5}\)</span>–<span class="math inline">\(3.95 \times 10^{7}\)</span>)</td>
+<td style="text-align: left;"><span class="citation" data-cites="JHU_csse">(<a href="#ref-JHU_csse" role="doc-biblioref"><em>Johns <span>Hopkins University Center</span> for <span>Systems Science</span> and <span>Engineering</span>, <span>“<span>COVID-19 Data Repository</span>.”</span></em>, n.d.</a>)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(R_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(3.40\)</span> (<span class="math inline">\(1.31\)</span>–<span class="math inline">\(5.95\)</span>)</td>
+<td style="text-align: left;">Estimated using <span class="citation" data-cites="pant-github-code">(<a href="#ref-pant-github-code" role="doc-biblioref">Pant et al. 2025a</a>)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\pi_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(3.14 \times 10^{-4}\)</span> (<span class="math inline">\(3.58 \times 10^{-6}\)</span>–<span class="math inline">\(9.46 \times 10^{-4}\)</span>)</td>
+<td style="text-align: left;">Estimated using <span class="citation" data-cites="pant-github-code">(<a href="#ref-pant-github-code" role="doc-biblioref">Pant et al. 2025a</a>)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\delta\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(3.37 \times 10^{-5}\)</span> (<span class="math inline">\(1.33 \times 10^{-6}\)</span>–<span class="math inline">\(3.67 \times 10^{-3}\)</span>) <span class="math inline">\(\text{day}^{-1}\)</span></td>
+<td style="text-align: left;">Estimated using <span class="citation" data-cites="pant-github-code">(<a href="#ref-pant-github-code" role="doc-biblioref">Pant et al. 2025a</a>)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\zeta\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.030\)</span> (<span class="math inline">\(5.5 \times 10^{-4}\)</span>–<span class="math inline">\(0.049\)</span>)</td>
+<td style="text-align: left;">Estimated using <span class="citation" data-cites="pant-github-code">(<a href="#ref-pant-github-code" role="doc-biblioref">Pant et al. 2025a</a>)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(I(0)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\max\{1,\, \pi_0 N(0)\}\)</span></td>
+<td style="text-align: left;">Derived</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(S(0)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(N(0) - E(0) - I(0) - R(0) - D(0)\)</span></td>
+<td style="text-align: left;">Derived</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><p><strong>We generated a synthetic contact-rate trajectory alongside each epidemic as a behavioural data stream.</strong></p>
+<ul>
+<li><p>We assume that the transmission rate <span class="math inline">\(\beta(t)\)</span> is proportional to some behavioural data, say the average number of contacts <span class="math inline">\(c(t)\)</span>. So we define: <span class="math display">\[
+\beta(c(t))= \rho \cdot c(t)
+\]</span> where <span class="math inline">\(\rho\)</span> is the probability of transmission given a contact [TODO: check this against spatial UDE paper Tang].</p></li>
+<li><p>So we define <span class="math inline">\(c(t) = c₀ \, h(ζδI(t))\)</span>, with <span class="math inline">\(h\)</span> the same exponential, rational or mixed form as above, so <span class="math inline">\(β(t) = ρ \, c(t)\)</span> exactly with <span class="math inline">\(ρ = β₀/c₀\)</span>, where <span class="math inline">\(c_0\)</span> is the baseline contact rate in the absence of an epidemic.</p></li>
+<li><p>We will use the EpiStorm-Mix survey data set <span class="citation" data-cites="litvinovaEpistormMixMappingSocial2025">(<a href="#ref-litvinovaEpistormMixMappingSocial2025" role="doc-biblioref"><strong>litvinovaEpistormMixMappingSocial2025?</strong></a>)</span> to estimate a value for <span class="math inline">\(c_0\)</span>.</p></li>
+<li><p>In the EpiStorm dataset, contact rates range from the highest granularity for location is US division.</p></li>
+<li><p>We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division.</p></li>
+<li><p>For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.</p></li>
+<li><p>Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting <span class="math inline">\(c_0\)</span> values ranged between 1.76 and 10.65 but full details are in the SI.</p></li>
+<li><p>Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.</p></li>
+</ul></li>
+<li><p>Figure 1 (planned): “Synthetic data. (A) β(I/N) for the three forms in each location. (B) Infection trajectories for all 51 locations, coloured by peak day. (C) Contact trajectories c(t) for the same locations. (D) Example noisy trajectories at four noise levels.”</p></li>
+<li><p><strong>We added negative-binomial observation noise to the infection trajectory.</strong></p>
+<ul>
+<li>We draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion <span class="citation" data-cites="lloyd-smithMaximumLikelihoodEstimation2007 EstimatingTimevaryingReproduction daviesEstimatedTransmissibilityImpact2021a">(<a href="#ref-lloyd-smithMaximumLikelihoodEstimation2007" role="doc-biblioref">Lloyd-Smith 2007</a>; <a href="#ref-EstimatingTimevaryingReproduction" role="doc-biblioref">Abbott, n.d.</a>; <a href="#ref-daviesEstimatedTransmissibilityImpact2021a" role="doc-biblioref"><span class="nocase">Davies et al.</span> 2021</a>)</span>.</li>
+<li>Each observation is drawn independently as <span class="math inline">\(y_t \sim \text{NegBin}(I(t), r)\)</span>, where the shape parameter <span class="math inline">\(r=1/\phi^2\)</span>.</li>
+<li>The variance is <span class="math inline">\(I(t) + φ²·I(t)²\)</span>.</li>
+<li>We test different noise levels: <span class="math inline">\(φ ∈ {0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4}\)</span>.</li>
+<li><span class="math inline">\(φ = 0\)</span> is the noise-free trajectory.</li>
+<li>[TODO: regenerate and rerun noise experiments because the seed was set inside the negbin function]</li>
+<li>[TODO: check reproducibility with the seed and maybe use a specific random generator throughout]</li>
+</ul></li>
+<li><p><strong>We added lognormal/gamma observation noise to the contact trajectory.</strong></p>
+<ul>
+<li>[DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="universal-differential-equation-models" class="level3">
+<h3 class="anchored" data-anchor-id="universal-differential-equation-models">Universal differential equation models</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>In the main UDE, we attempt to learn the unknown time-varying transmissin rate by replacing β(I) with a neural network.</strong>
+<ul>
+<li>We replace the transmission rate with a feed-forward network with two hidden layers of 5 neurons each, GELU activation functions. Our neural network takes normalised prevalence <span class="math inline">\(I(t)/N(0)\)</span> as input and returns <span class="math inline">\(β\)</span> through a softplus final activation functon.</li>
+<li>This final activation function ensures that <span class="math inline">\(β\)</span> is always positive, so <span class="math inline">\(β ≥ 0\)</span>.</li>
+<li>[TODO: maybe use some optimisation process to test number of neurons/layers etc.]</li>
+<li>All other parameters (<span class="math inline">\(σ, γ, δ\)</span>, initial conditions) are fixed at their true values, so only the behavioural response is learned.</li>
+</ul></li>
+<li><strong>We introduce a behavioural data stream to see if our UDE can learn how behaviour responds to epidemic dynamics and how transmission changes based on behaviour change.</strong>
+<ul>
+<li>We introduce the behavioural UDE model iteratively in three parts, each development trying to bring our model closer to reality:
+<ul>
+<li><em>Model 1: Can we learn how behaviour responds to epidemic dynamics?</em>
+<ul>
+<li>We assume the transmission rate is proportional to the number of contacts so <span class="math inline">\(β = ρ \,c(t)\)</span>, and estimate <span class="math inline">\(\rho\)</span> as a free parameter.</li>
+<li>We introduce another state variable <span class="math inline">\(dc/dt\)</span> into our system, that represents how contacts change over time.</li>
+<li>We set <span class="math inline">\(dc/dt = c·g^\psi_{NN}(I/N₀, ΔI/N₀, c/c₀)\)</span> with <span class="math inline">\(ΔI = dI/dt\)</span> and <span class="math inline">\(c(0) = c₀\)</span> known, where <span class="math inline">\(g^\psi_{NN}\)</span> is our neural network that is trying to learn how behaviour responds to the epidemic dynamics.<br>
+</li>
+<li>The contact network has 3 inputs, two hidden layers of 5 neurons each, GELU activation functions, and an identity output that allows <span class="math inline">\(dc/dt\)</span> to be negative, reflecting when contacts decrease.</li>
+<li>Fitting contacts as a state, not as an interpolated input, lets the model run forward without future survey data.</li>
+</ul></li>
+<li><em>Model 2: Can we relax the assumption that transmission is proportional to contacts and learn the transmission–contact relationship itself?</em>
+<ul>
+<li>We keep the same <span class="math inline">\(g^\psi_{NN}\)</span> that models the change in contacts over time, and replace the transmission rate <span class="math inline">\(\beta\)</span> with another neural network <span class="math inline">\(f^\theta_{NN}(c/c₀)\)</span>, that takes noramlised contacts as input and outputs the transmission rate.</li>
+<li>In Model 2, <span class="math inline">\(g^\psi_{NN}\)</span> learns how behaviour responds to epidemic dynamics, and <span class="math inline">\(f^\theta_{NN}\)</span> learns how transmission responds to behaviour.</li>
+<li>Model 2 is the model that has been explored in the literature, however, identifiability of the neural networks was not explicitly investigated <span class="citation" data-cites="kuwaharaPredictingCOVID19Pandemic2023">(<a href="#ref-kuwaharaPredictingCOVID19Pandemic2023" role="doc-biblioref">Kuwahara and Bauch 2023</a>)</span>.</li>
+</ul></li>
+<li><ul>
+<li>To reflect that people may not have access to information about the current state of the epidemic, and do not change their behaviour instantaneously, we introduce a memory variable that represents perceived prevalence.</li>
+<li>This is introduced as another state variable in the ODE system <span class="math inline">\(dM/dt = 1/\tau\, (I(t)-M(t))\)</span>, where <span class="math inline">\(\tau\)</span> is estimated as a free parameter.</li>
+</ul></li>
+</ul></li>
+<li>[DECISION] The multiple-dataset model was dropped - should there be a line about this in the discussion?</li>
+<li>Figure 2 (planned): schematic of each UDE model with equation systems beside them and NN architectures (and loss function?).</li>
+</ul></li>
+<li><strong>Loss functions.</strong>
+<ul>
+<li><p>For the main UDE model we only have a prevalence datastream, but for the behavioural UDE models we also have a contact datastream.</p></li>
+<li><p>Therefore the loss objective in the main UDE model only contains a prevalence loss term and a regularisation term, but in the behavioural models, we have an additional contact loss term.</p></li>
+<li><p>The regularisation term is an L2 penalty on the network weights, which is standard practice to prevent overfitting and improve generalisation [ADD CITATION?], given by [TODO: sensitivity analysis on choice of lambda? or cite/justify -&gt; SI?]</p>
+<p><span id="eq-reg_loss"><span class="math display">\[
+\mathrm{L}_{\text{reg}}(\theta)=\lambda \lVert \theta \rVert_{2}^2,\quad\lambda=10^{-6}
+\tag{5}\]</span></span></p></li>
+<li><p>We also have different loss functions for noise-free and noisy data, as follows:</p>
+<ul>
+<li><p><em>Noise-free data</em>: range-normalised MSE on datastream <span class="math inline">\(x(t)\)</span>:</p>
+<p><span id="eq-scaledNMSE_X_loss"><span class="math display">\[
+\mathrm{L}^X_{MSE}(\theta)=\frac{1}{T} \sum_{t=1}^T \left(\frac{\hat{x}_t(\theta) - x_t}{x_{\max} - x_{\min}}\right)^2
+\tag{6}\]</span></span></p></li>
+<li><p><em>Noisy infection data</em>: negative-binomial negative log-likelihood (NLL) with <span class="math inline">\(φ\)</span> estimated jointly as <span class="math inline">\(\log φ\)</span> [CITE the phi = 1/sqrt r reference].</p></li>
+<li><p>We used a numerically stable form of the negative binomial likelihood (Stirling form for <span class="math inline">\(r ≥ 10\)</span>, as in R’s <code>lgammacor</code> [CITE]), because the naive form made <span class="math inline">\(φ → 0\)</span> spuriously attractive (18-27% of seeds blew up [TODO: check this number / which settings I want to refer to here]) due to rounding errors and the code not being able to store enough digits [TODO: rephrase this].</p></li>
+<li><p>The negative binomial NLL is given by, <span class="math display">\[
+L^X_{NB}(\theta) = \sum_{t=1}^{T}\Big[(x_t + r)\,\operatorname{log1p}\!\left(\tfrac{\hat{x}_t(\theta)}{r}\right) - x_t\log\hat{x}_t(\theta) - A(x_t, r)\Big]
+\]</span></p>
+<p>where</p>
+<p><span class="math display">\[
+A(x, r) =
+\begin{cases}
+\log\Gamma(x + r) - \log\Gamma(r) - x\log r, &amp; r &lt; 10 \\[4pt]
+\left(r + x - \tfrac{1}{2}\right)\operatorname{log1p}\!\left(\tfrac{x}{r}\right) - x + s(r + x) - s(r), &amp; r \ge 10
+\end{cases}
+\]</span></p></li>
+<li><p>The derivation of the Stirling formula and alternative solutions that were explored can be found in the SI.</p></li>
+<li><p><em>Noisy contact data</em>: [DECISION: specify a noise model for contact data] lognormal/gamma NLL <span class="math display">\[
+L^X_{LN/G}(\theta) = ...
+\]</span></p></li>
+</ul></li>
+<li><p>Therefore the the training objective for each of the models is to minimise the following loss functions respectively:</p>
+<ul>
+<li>Main UDE model - no noise: <span class="math inline">\(L = L^I_{MSE} + L_{\text{reg}}\)</span></li>
+<li>Main UDE model - noisy infection data: <span class="math inline">\(L = L^I_{NB} + L_{\text{reg}}\)</span></li>
+<li>Behavioural UDE models - no noise: <span class="math inline">\(L = L^I_{MSE} + L^C_{MSE} + L_{\text{reg}}\)</span></li>
+<li>Behavioural UDE models - noise infection and contact data: <span class="math inline">\(L = L^I_{NB} + L^C_{LN/G} + L_{\text{reg}}\)</span></li>
+</ul></li>
+<li><p>Key references: <span class="citation" data-cites="epinow2 stan_prior_choice schmid2026wastewater">(<a href="#ref-epinow2" role="doc-biblioref"><strong>epinow2?</strong></a>; <a href="#ref-stan_prior_choice" role="doc-biblioref"><strong>stan_prior_choice?</strong></a>; <a href="#ref-schmid2026wastewater" role="doc-biblioref"><strong>schmid2026wastewater?</strong></a>)</span>.</p></li>
+</ul></li>
+<li><strong>Training.</strong>
+<ul>
+<li>The ODE is solved with AutoTsit5(Rosenbrock23()) at default tolerances (reltol 10⁻³), chosen from a comparison of solvers and tolerances to balance performance and computational efficiency (further details in the SI). This is a non-stiff solver that can switch to using a stiff solver when necessary.</li>
+<li>Our neural network parameters are randomly initialised using Lux.jl’s default initialisation.</li>
+<li>In the noisy data case, we initialise <span class="math inline">\(φ\)</span> from a log-uniform distribution on <span class="math inline">\([10^{3}, 1]\)</span> [TODO: A sensitivity analysis on the choice of initialisation range for <span class="math inline">\(\phi\)</span> can be found in the SI, or reference?].</li>
+<li>In the behavioural model 1, we initialise <span class="math inline">\(ρ\)</span> from a uniform distribution on <span class="math inline">\([0, 0.25]\)</span>. A sensitivity analysis on the choice of the initialisation range for <span class="math inline">\(ρ\)</span> can be found in the SI [TODO: I only tested between 0 and 1 so try otgher bounds, or calculation ? rho = beta/c0 so roughly what is feasible].</li>
+<li>[DECISION: In behavioural model 3 we initialise <span class="math inline">\(\tau\)</span> from…]</li>
+<li>In the behavioural models, initial values are redrawn if the initial loss exceeds <span class="math inline">\(10⁴\)</span> (following <span class="citation" data-cites="kuwaharaPredictingCOVID19Pandemic2023">(<a href="#ref-kuwaharaPredictingCOVID19Pandemic2023" role="doc-biblioref">Kuwahara and Bauch 2023</a>)</span>), which cut failed fits from 38% to 3%, further details in the SI.</li>
+<li>We train each initialisation of our UDE using the Adam optimiser <span class="citation" data-cites="kingmaAdamMethodStochastic2017">(<a href="#ref-kingmaAdamMethodStochastic2017" role="doc-biblioref">Kingma and Ba 2017</a>)</span> with learning rate <span class="math inline">\(\eta = 10⁻³\)</span> for 2,500 iterations, followed by the L-BFGS optimiser <span class="citation" data-cites="zotero-item-1591">(<a href="#ref-zotero-item-1591" role="doc-biblioref">Nocedal and Wright 2006</a>)</span> with <span class="math inline">\(m=10\)</span> previous iterations stored, for up to 2,000 iterations [TODO: justify parameter choices / use Optuna].</li>
+<li>At each step we use gradients calculated by automatic differentiation through the ODE solver (Zygote, SciMLSensitivity).</li>
+<li>We use different train / validation splits for the task of recovery and forecasting respectively:
+<ul>
+<li><em>Recovery</em>: Every 5th day is held out for validation</li>
+<li><em>Prediction</em>: [TODO: The last 28 days are held out for validation. Where 28 days of training data are not available, we take the last 20% as validation.]</li>
+</ul></li>
+<li>In both cases, we keep the parameters that minimise the training objective on the validation set across both optimiser stages (mote that this validation loss includes regularisation).</li>
+<li>If LBFGS throws an error, we return the best parameters found so far.</li>
+<li>Alternative train / validation splits were explored and can be found in the SI</li>
+</ul></li>
+<li><strong>Multistart.</strong>
+<ul>
+<li>We trained 100 random initialisations per location and functional form.</li>
+<li>Some UDE fits fail because the UDE system becomes stiff making the loss landscape rough. Our parameters get stuck in a local minima rather than a global minima, causing the loss to plateau and LBFGS to stop early.</li>
+<li>We did some diagnostics and found that it was hard to identify which initialisations will fail during training, and that we could only identify them retrospectively looking at the validation loss and the resulting curves, more information in the SI [TODO: check with Nina whether this is correct explanation, find a citation, refine what will go in the SI, add this in discussion as future work?] <span class="citation" data-cites="CurrentStateOpena">(<a href="#ref-CurrentStateOpena" role="doc-biblioref">Philipps et al. 2025</a>)</span>.</li>
+<li>Therefore, we chose to train multiple initialisations and retain only those that came within a certain threshold. [TODO: If any initialisations were rejected, we re-initialised them until we formed an ensemble of 100 UDEs that are all good fits to the training data.]</li>
+<li>We also discarded initialisations whose 3-year forecast exceeded the population, then ranked the rest by validation loss and retained the best fraction.</li>
+<li>The thresholds were chosen heuristically as follows [CHECK: do I include reglarisation here?]:
+<ul>
+<li>Main UDE model - no noise: <span class="math inline">\(L_{MSE}^{I_{\text{val}}}(\theta) &lt; 10^{-3}\)</span></li>
+<li>Main UDE model - noisy infection data: <span class="math inline">\(L_{NB}^{I_{\text{val}}}(\theta) &lt; 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})\)</span> of the best initialisation</li>
+<li>Behavioural UDE models - no noise: <span class="math inline">\(L_{MSE}^{I_{\text{val}}}(\theta) &lt; 10^{-3}\)</span> and <span class="math inline">\(L_{MSE}^{c_{\text{val}}}(\theta) &lt; 10^{-3}\)</span></li>
+<li>Behavioural UDE models - noise infection and contact data: <span class="math inline">\(L_{NB}^{I_{\text{val}}}(\theta) &lt; 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})\)</span> of the best initialisation and <span class="math inline">\(L_{LN/G}^{c_{\text{val}}}(\theta) &lt; 10 \cdot L_{LN/G}^{c_{\text{val}}}(\theta_\text{best})\)</span> of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]</li>
+</ul></li>
+<li>[DECISION: this rule was chosen heuristically and I thought about this and other options a bit but not very formally. Should this be included in the SI or the discussion as a direction for future work?]</li>
+<li>The retained ensemble gives the UDE’s predictive distribution, so its uncertainty reflects optimisation rather than statistical uncertainty. [DECISION: do we want to think about uncertainty more -&gt; or add in the discussion as a direction for future work?]</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="symbolic-regression" class="level3">
+<h3 class="anchored" data-anchor-id="symbolic-regression">Symbolic regression</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>We applied symbolic regression to each retained trained network to find an analytical form of β(I).</strong>
+<ul>
+<li>We attempted to recover the true functional form used in the data generation by applying symbolic regression to the trained neural network in the main UDE model.</li>
+<li>We evaluated the network at 1,000 equally spaced points of I/N on [0, 1] and fitted SymbolicRegression.jl with operators +, −, ×, ÷ and exp (100 iterations, 15 populations of 50, deterministic, single-threaded) <span class="citation" data-cites="cranmerInterpretableMachineLearning2023">(<a href="#ref-cranmerInterpretableMachineLearning2023" role="doc-biblioref">Cranmer 2023</a>)</span>.</li>
+<li>We tested several other setting configurations (maxsize, parsimony, complexity of constants) and also the range over which we evaluated the network (further details in the SI [TODO: formalise this]).</li>
+<li>The final settings we chose were: maxsize 14, parsimony 2, complexity of constants 2 and we evaluated on [0, 1] (further details in the SI).</li>
+<li>The algorithm outputs a Pareto frontier, where each expression is a trade-off between accuracy and complexity.</li>
+<li>The selected expression is SymbolicRegression.jl’s default choice from the Pareto front simplified and rounded to 3 significant figures.</li>
+<li>We put the expression back into the SEIRD model (SEIRD+SR) and evaluated it in the same way as the UDE.</li>
+<li>[TO DO: SR has only been run on beta_exp (test runs); running on rational and mixed, and on production UDE fits].</li>
+</ul></li>
+<li><strong>We classified each selected expression against the true form.</strong>
+<ul>
+<li>We classified each of the equations output by SymbolicRegression.jl based on the expression trees and coefficients. These cateorgories difered for each functional form: -<em>Exponential</em>: exact form (coefficients within ±20%), exact form with coefficients off, true form plus a correction term, perturbed exponent, other
+<ul>
+<li><em>Rational</em>: [TODO: look at results that we get]</li>
+<li><em>Mixed</em>: [TODO: look at results that we get]</li>
+</ul></li>
+<li>We separated search failure, when the true form never appears on the Pareto front,from selection failure, where the true form appears on the front but is not selected.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="baseline-and-evaluation" class="level3">
+<h3 class="anchored" data-anchor-id="baseline-and-evaluation">Baseline and evaluation</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><p><strong>We compared every model with two baselines: an SEIRD model with a single constant β₀, and an SEIRD model with a transmission rate that follows a random walk.</strong></p>
+<ul>
+<li>[DECISION: do we need this baseline if we have the RW?] In the constant β₀ case, the baseline is constructed by fitting an SEIRD model with the same epidemiological parameters and initial conditions as the UDE, estimating the single constant scalar transmission-rate with the same two-stage optimiser.</li>
+<li>[TODO: at the moment in the noisy case phi is also fitted -&gt; remove this]</li>
+<li>We evaluate uncertainty using a Laplace/delta-method approximation at the fitted optimum: the standard nonlinear least-squares delta method for noise-free data, and the inverse Hessian of the negative binomial log-likelihood for noisy data.</li>
+<li>To compare against the UDE ensemble, we draw <span class="math inline">\(N_\text{draws}\)</span> samples from a normal distribution with mean equal to the optimised scalar <span class="math inline">\(\hat{\beta}_0\)</span> and standard deviation equal to the estimated standard error, where <span class="math inline">\(N_\text{draws}\)</span> is equal to the number of seeds retained after multistart for the UDE [THOUGHTS: will N alway equal 100 with this ‘rejection’ sampling method I’m going to try?].</li>
+<li>This baseline allows us to see whether the UDE model is able to recover time-varying properties.</li>
+<li>[TODO: In the random walk baseline, we replace <span class="math inline">\(\beta\)</span> in the ODE system with a random walk. We then fit the model using NUTS from Turing.jl and make daily predictions.]</li>
+<li>[DECISION: uncertainty for the RW?]</li>
+<li>[THOUGHTS: alternatively we could compare 4 models - RW beta where beta continues to walk, random walk beta where beta is fixed at it’s last value, UDE where beta continues to vary over time, and UDE where beta is fixed at its last value]</li>
+<li>[THOUGHTS: how do we evaluate uncertainty? should we just take our best NN, or the NN that first reaches below our threshold, and then evaluate uncertainty somehow?]</li>
+</ul></li>
+<li><p><strong>We scored the infection trajectory and the recovered β with the continuous ranked probability score (CRPS) over the retained ensemble.</strong></p>
+<ul>
+<li>The continuous ranked probability score (CRPS) is a proper scoring rule that generalises the MSE to probabilistic forecasts, rewarding both calibration and sharpness <span class="citation" data-cites="gneitingStrictlyProperScoring2007">(<a href="#ref-gneitingStrictlyProperScoring2007" role="doc-biblioref">Gneiting and Raftery 2007</a>)</span>.</li>
+<li>It can be applied to log-transformed data <span class="citation" data-cites="bosseScoringEpidemiologicalForecasts2023">(<a href="#ref-bosseScoringEpidemiologicalForecasts2023" role="doc-biblioref">Bosse et al. 2023</a>)</span> to avoid peak-dominated comparisons across trajectories and prevalence values.</li>
+<li>We score infections on the log scale and <span class="math inline">\(β\)</span> on the linear scale.</li>
+<li>[TODO: I am not sure this is done consistently across the whole project at the moment] <span class="math inline">\(β\)</span> is scored against the truth on a grid of I/N over four ranges: observed (up to the maximum <span class="math inline">\(I/N\)</span> seen during training), epidemic (up to the true peak <span class="math inline">\(I/N\)</span>), out-of-sample epidemic (up to the twice the true peak <span class="math inline">\(I/N\)</span>) and full out-of-sample ([0, 1]).</li>
+<li>We report the relative CRPS, the ratio of CRPS of the UDE to the baseline:</li>
+</ul>
+<p><span class="math display">\[
+rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
+\]</span></p>
+<p>with <span class="math inline">\(rCRPS &lt; 1\)</span> indicating the UDE outperforms the baseline.</p>
+<ul>
+<li>Where we pool across functional forms, locations, forecast horizons, noise levels or training lengths, we report the ratio of the mean CRPS of the UDE to the mean CRPS of the baseline, rather than the mean of the rCRPS values, to avoid biasing the results [TODO: citation from Kaitlyn].</li>
+<li>We also report peak timing and peak size errors.</li>
+<li>Key references: <span class="citation" data-cites="gneiting2007 bosse2023transform ferro2014fair bracher2021">(<a href="#ref-gneiting2007" role="doc-biblioref"><strong>gneiting2007?</strong></a>; <a href="#ref-bosse2023transform" role="doc-biblioref"><strong>bosse2023transform?</strong></a>; <a href="#ref-ferro2014fair" role="doc-biblioref"><strong>ferro2014fair?</strong></a>; <a href="#ref-bracher2021" role="doc-biblioref"><strong>bracher2021?</strong></a>)</span>.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<ul>
+<li>Figure 3 (planned): schematic of the pipeline: synthetic data → UDE → trained network β̂(I) → symbolic regression → SEIRD+SR → evaluation against the baseline.</li>
+</ul>
+</section>
+<section id="experiments" class="level3">
+<h3 class="anchored" data-anchor-id="experiments">Experiments</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Ideal conditions.</strong> All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.</li>
+<li><strong>Observation noise.</strong> The same at 10 noise levels (0–0.4), 365 days of training data.</li>
+<li><strong>Limited training data.</strong> Noise-free data truncated at 19 training lengths (7–200 days), with 1–4 week forecasts from the end of training; data exposure expressed as % of the time to peak seen (100 × training length / peak day).</li>
+<li><strong>Behavioural data.</strong> Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.</li>
+<li>[DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.</li>
+<li>All experiments run in the production sweep submitted 2026-11-22 (HPC commit 060d9f3).</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="implementation" class="level3">
+<h3 class="anchored" data-anchor-id="implementation">Implementation</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>We used Julia with DifferentialEquations.jl, Lux.jl, Optimization.jl, SciMLSensitivity.jl, Zygote.jl and SymbolicRegression.jl, and DrWatson for project management, on the LSHTM HPC cluster.</li>
+<li>Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].</li>
+<li>[TO DO] Make the repository public with a README that reproduces every figure, and get one group member to review it (group manual requirement).</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every section has one summary figure; per-location figures go in the SI (or a website). Functional form is a stratifier: each figure has one panel per form with shared axes, collapsed to one panel if the forms behave the same. Only rCRPS is plotted, with a reference line at 1, and aggregates are ratios of means. All numbers below are placeholders from the upgrading report or test runs and must be replaced from the production sweep.</p>
+</div>
+</div>
+<section id="ideal-conditions-the-ude-recovers-the-infection-trajectory-and-βi" class="level3">
+<h3 class="anchored" data-anchor-id="ideal-conditions-the-ude-recovers-the-infection-trajectory-and-βi">Ideal conditions: the UDE recovers the infection trajectory and β(I)</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>The UDE reproduced the infection trajectory and β(I) in almost every location and form.</strong>
+<ul>
+<li>Upgrading report: the UDE beat the baseline in 50/51 locations for every form on infections (geometric mean rCRPS 0.010 exp, 0.022 rational, 0.010 mixed); test rerun with the final solver: median infection rCRPS 0.0044 (exp), 0.0096 (rational), 0.0057 (mixed).</li>
+<li>The only location where it did not was AK, where rCRPS ≈ 1 because the response is so weak that a constant β is nearly correct.</li>
+<li>Figure 3 (planned): “(A) Infection trajectories and (B) β against I/N for five example locations, showing the retained ensemble, its median and the constant-β baseline. (C) rCRPS by location for infections and β, one panel per form.”</li>
+<li>[TO DO: production numbers]</li>
+</ul></li>
+<li><strong>β(I) was recovered within the observed prevalence range, but less reliably beyond it.</strong>
+<ul>
+<li>β rCRPS: observed range median 0.010 / 0.025 / 0.014 (exp / rational / mixed) vs out of sample 0.016 / 0.12 / 0.043 [test runs].</li>
+<li>The rational form was hardest out of sample (TX rCRPS 1.21), because its slower decay is hard to tell apart from the others within the observed range.</li>
+<li>Pointwise rCRPS against prevalence dips where the baseline’s constant β crosses the true β, as expected, and rises steadily beyond the observed range (upgrading Fig 5; move to SI).</li>
+</ul></li>
+<li><strong>The UDE recovered peak timing and size in all but one location.</strong>
+<ul>
+<li>Figure (SI or panel D of Figure 3): recovered vs true peak day and peak size.</li>
+<li>[TO DO: production numbers]</li>
+</ul></li>
+<li><strong>Few fits failed, and failures were optimiser plateaus.</strong>
+<ul>
+<li>After fixing a bug that estimated δ and the population jointly, 0% of seeds were infeasible with the chosen solver.</li>
+<li>The worst seeds (e.g.&nbsp;AZ, CA) collapse to a constant β on a validation-loss plateau where L-BFGS stops early; the same seeds escape on another machine because of floating-point differences, so failure depends on knife-edge optimiser behaviour, not the starting weights.</li>
+<li>The multistart cut removes these, and [x]% of seeds were retained on average [TO DO after the multistart decision].</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="symbolic-regression-keeps-forecast-performance-but-does-not-reliably-identify-the-true-form" class="level3">
+<h3 class="anchored" data-anchor-id="symbolic-regression-keeps-forecast-performance-but-does-not-reliably-identify-the-true-form">Symbolic regression keeps forecast performance but does not reliably identify the true form</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Replacing the network with its symbolic expression kept forecast performance.</strong>
+<ul>
+<li>Upgrading: SEIRD+SR beat the baseline in 47/48 locations (geometric mean infection rCRPS 0.009), and its CRPS relative to the UDE was 0.90 (32/48 locations better than the UDE).</li>
+<li>[CHECK] The upgrading report calls this a “small performance cost”, but a ratio below 1 means SEIRD+SR was slightly better than the UDE; fix the wording.</li>
+<li>Figure 4 (planned): “(A) rCRPS of SEIRD+SR against the baseline and against the UDE, by form. (B) Complexity of selected expressions, with the true complexity marked. (C) Share of fits by outcome: exact, true form plus correction, perturbed exponent, other.”</li>
+</ul></li>
+<li><strong>The true form was often found but rarely selected.</strong>
+<ul>
+<li>With a large maximum size (30), the true form was on the Pareto front in 55–69% of fits but almost never selected (≈0%); with the upgrading settings, selected expressions had complexity 10–20 (mode 17) against a true complexity of 8.</li>
+<li>The true form was never found in ~31% of fits in every setting, so search failure is constant and selection is the weak point.</li>
+<li>Restricting maxsize to 10 with constant complexity 3 recovered the exact form in 65–67% of fits, but only because the true form then becomes the most complex expression allowed, which would not be known in practice.</li>
+<li>With the chosen settings (maxsize 14), [x]% of fits recovered the exact form [TO DO].</li>
+</ul></li>
+<li><strong>The true form is not identifiable from the observed prevalence range.</strong>
+<ul>
+<li>Within the observed range many expressions of different complexity give near-identical curves, so SR cannot be expected to pick the true one without more data or stronger priors.</li>
+<li>Fitting SR on [0, 1] rather than the observed range gave better out-of-sample β, because the network supplies the curve beyond the data.</li>
+<li>Multistart removes seeds evenly across complexities, and the best-fitting networks are not the ones whose SR expressions are best.</li>
+<li>[TO DO] Results for the rational and mixed forms.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="observation-noise" class="level3">
+<h3 class="anchored" data-anchor-id="observation-noise">Observation noise</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>[TO DO: production results not yet available] Performance degraded with noise but the UDE still beat the baseline at every noise level tested.</strong>
+<ul>
+<li>Upgrading (MA only): infection rCRPS stayed far below 1 at all levels up to 0.4, while the UDE’s absolute CRPS rose about tenfold; test runs (MA, exp): rCRPS 0.013 (noise 0) to 0.011 (noise 0.2).</li>
+<li>β recovery out of sample became more variable at higher noise.</li>
+<li>Figure 5 (planned): “rCRPS against noise level for infections and β (observed / epidemic / full range), one panel per form; dots are locations, with the share of locations where rCRPS &lt; 1 underneath.”</li>
+</ul></li>
+<li><strong>The dispersion φ was recovered when fits converged.</strong>
+<ul>
+<li>Converged fits estimated φ within ~2–8% of the truth (e.g.&nbsp;0.098–0.10 for a true 0.1) [CHECK on production].</li>
+<li>A minority of fits diverge to very large φ, using noise to explain a poor fit; these are mostly in the worst half and are removed by multistart.</li>
+</ul></li>
+<li>[TO DO] Noisy-data plots across all locations and forms.</li>
+<li>[DECISION] Include the MSE-on-noisy-data ablation (separating the loss effect from the noise effect), as planned in the upgrading report?</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="limited-training-data" class="level3">
+<h3 class="anchored" data-anchor-id="limited-training-data">Limited training data</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>The UDE needed data from part of the growth phase before it beat the baseline.</strong>
+<ul>
+<li>Upgrading: performance was comparable to or worse than the baseline with less than ~42 days of training data, and better after that.</li>
+<li>Test runs (exp, 21 locations): median infection rCRPS 1.46 at 7 days (no location won), 0.57–0.99 for 14–49 days, 0.10 at 56 days and ≤0.012 from 77 days.</li>
+<li>Express as % of the time to peak seen, so locations with different peak days can be compared: “the UDE beats the baseline once training covers [x]% of the time to peak”.</li>
+<li>Figure 6 (planned): “(A) Forecast rCRPS (pooled over 1–4 week horizons) against % of time to peak seen, one panel per form; dots are locations coloured by peak day, with the share of locations won underneath. (B) The same by forecast horizon.”</li>
+</ul></li>
+<li><strong>β was recovered first in the observed range and later across the whole epidemic.</strong>
+<ul>
+<li>With short training windows β rCRPS was above 1 in the observed range (1.1–4.8 for 14–49 days), because the network extrapolates poorly from little curvature.</li>
+<li>Figure 7 (planned): “β rCRPS against % of time to peak seen for the observed, epidemic and full ranges.”</li>
+</ul></li>
+<li><strong>The UDE predicted the peak about one week before it happened.</strong>
+<ul>
+<li>Upgrading (MA): the median predicted peak day matched the truth from ~56 days of training (true peak day 63), while the baseline overestimated peak size at every training length.</li>
+<li>Figure 8 (planned): “Error in predicted peak timing and size against % of time to peak seen, UDE vs baseline.”</li>
+<li>[TO DO] “Matches the baseline at 1 week, beats it at 4 weeks” (hypothesis in the draft results section).</li>
+</ul></li>
+<li><strong>The functional forms differed little once each location’s data were the same.</strong>
+<ul>
+<li>Paired location-by-location differences between forms (Figure SI).</li>
+<li>[TO DO] Whether the conclusions change when 7 and 14 days are excluded from pooling (sensitivity check).</li>
+<li>[CHECK] AR (peak day 312) blows up and dominates ratio-of-means aggregates; decide how to report it.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="observing-contacts" class="level3">
+<h3 class="anchored" data-anchor-id="observing-contacts">Observing contacts</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Adding the contact stream let model 1 recover both contacts and the transmission scaling ρ.</strong>
+<ul>
+<li>Model 1 fit infections, contacts and β within the training data, and ρ̂ was within ~0.1% of the truth (test runs, exp form).</li>
+<li>Model 2 recovered β at baseline contacts within 1.7% (exp), 2.3% (rational) and 6.3% (mixed).</li>
+</ul></li>
+<li><strong>The learned contact response extrapolated poorly to unseen prevalence.</strong>
+<ul>
+<li>Above the observed peak, or with prevalence falling, reconstructed contacts drop to zero, and g has not learned that it does not depend on I directly.</li>
+<li>For the rational and mixed forms the contact network is not unique unless c equals the true c(I).</li>
+</ul></li>
+<li><strong>Training the behavioural models was harder.</strong>
+<ul>
+<li>The relative multistart rule kept only ~10 of 100 seeds; plateaus (ρ̂ ≈ half the truth) and solve failures (contacts freezing or collapsing) were the two failure types.</li>
+</ul></li>
+<li>[TO DO] Compare with the UDE without behavioural data on the same noise and limited-data settings: does observing contacts let the model beat the baseline earlier?</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="discussion" class="level2">
+<h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Summary.</strong>
+<ul>
+<li>A UDE with a small network learned a prevalence-dependent transmission rate from infection data alone in almost every synthetic epidemic, beating a constant-β model by about two orders of magnitude in CRPS.</li>
+<li>Symbolic regression turned this into an expression with similar forecast performance, but the true expression was rarely selected.</li>
+<li>The method stayed better than the baseline under observation noise, and needed a share of the growth phase before it helped.</li>
+</ul></li>
+<li><strong>What the symbolic regression result means for interpretability.</strong>
+<ul>
+<li>The failure to recover the exact form is a property of the data, not only of the algorithm: over the observed prevalence range the three forms, and many others, are nearly indistinguishable.</li>
+<li>So an SR expression should be read as one of many adequate descriptions of the response within the data, not as the mechanism; claims beyond the observed range need more data (several waves or locations) or prior knowledge.</li>
+<li>The selection step is the weak point; alternatives such as information criteria, cross-validation or seed-level stability across the ensemble could be tested.</li>
+<li>Key references: <span class="citation" data-cites="cranmer2023pysr chesebro2025 rojascampos2023">(<a href="#ref-cranmer2023pysr" role="doc-biblioref"><strong>cranmer2023pysr?</strong></a>; <a href="#ref-chesebro2025" role="doc-biblioref"><strong>chesebro2025?</strong></a>; <a href="#ref-rojascampos2023" role="doc-biblioref"><strong>rojascampos2023?</strong></a>)</span>.</li>
+</ul></li>
+<li><strong>Comparison with other work.</strong>
+<ul>
+<li><span class="citation" data-cites="kuwahara2023">(<a href="#ref-kuwahara2023" role="doc-biblioref"><strong>kuwahara2023?</strong></a>)</span> learned a behaviour–mobility relationship but without SR or a test of limits; <span class="citation" data-cites="rojascampos2023">(<a href="#ref-rojascampos2023" role="doc-biblioref"><strong>rojascampos2023?</strong></a>)</span> found SINDy on an epidemic UDE made little difference; <span class="citation" data-cites="schmid2026wastewater">(<a href="#ref-schmid2026wastewater" role="doc-biblioref"><strong>schmid2026wastewater?</strong></a>)</span> learned time-varying transmission from wastewater.</li>
+<li>Alternatives that could do the same job: splines, Gaussian processes, basis-function or equation-learning networks, and partially specified models <span class="citation" data-cites="wood2001 frost_partiallyspecified">(<a href="#ref-wood2001" role="doc-biblioref"><strong>wood2001?</strong></a>; <a href="#ref-frost_partiallyspecified" role="doc-biblioref"><strong>frost_partiallyspecified?</strong></a>)</span>.</li>
+</ul></li>
+<li><strong>Strengths and limitations.</strong>
+<ul>
+<li>Strengths: known ground truth, 51 realistic locations, three forms, proper scoring and a large multistart.</li>
+<li>Synthetic data match the model structure exactly (all other parameters known), so this is a best case.</li>
+<li>Noise and limited data were tested separately, not together; observation bias (under-reporting, delays) was not modelled.</li>
+<li>Behaviour responds only to prevalence, homogeneously and without delay, with no policy, media or fatigue effects.</li>
+<li>The uncertainty is the spread of an optimisation ensemble, not a posterior.</li>
+<li>The constant-β baseline is a weak comparator; [DECISION] depending on the baseline chosen, the comparison with a time-varying baseline goes here or in the main results.</li>
+<li>Training is sensitive to floating-point differences between machines.</li>
+</ul></li>
+<li><strong>Further work.</strong>
+<ul>
+<li>Real data: UK COVID-19 incidence with CoMix contact data and policy stringency as an exogenous input, and a memory variable for delayed risk perception (next paper).</li>
+<li>Transfer of the learned response between countries.</li>
+<li>Responses to hospitalisations or deaths rather than prevalence; combined noise and limited data.</li>
+</ul></li>
+<li><strong>Conclusions.</strong>
+<ul>
+<li>UDEs can learn an unknown behavioural response from epidemic data, but what they learn is reliable only within the range of prevalence they have seen, and the symbolic form they suggest is one of many.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="supporting-information-planned" class="level2">
+<h2 class="anchored" data-anchor-id="supporting-information-planned">Supporting information (planned)</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>S1: Data-generation parameters for every location (R₀, π₀, δ, ζ, N, c₀, ρ, peak day).</li>
+<li>S2: Per-location figures for all forms (infections, β(t), β(I/N)): upgrading Figs 9–20, regenerated from production.</li>
+<li>S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison).</li>
+<li>S4: Multistart: retention rules compared, stability with 100 / 500 / 1000 seeds (10 locations), and solver diagnostics of failing seeds.</li>
+<li>S5: Negative-binomial likelihood variants (unbounded, bounded, BigFloat, Poisson switch, stable): blow-up rates and runtime.</li>
+<li>S6: Symbolic regression settings sweep (25 settings): rCRPS, complexity, search vs selection failure, best-seed equations.</li>
+<li>S7: Noise: per-location and per-noise-level figures; estimated φ.</li>
+<li>S8: Limited data: horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.</li>
+<li>S9: [DECISION] Multiple-dataset model, if kept.</li>
+<li>S10: Behavioural-data model settings (ΔI scaling, contact input scaling, contact loss weighting, re-initialisation, ρ prior, optimiser step size).</li>
+</ul>
+</div>
+</div>
+</section>
+
+
+
+<section id="references" class="level2 unnumbered">
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section id="funding" class="level2 appendix"><h2 class="anchored quarto-appendix-heading">Funding</h2><div class="quarto-appendix-contents">
+
+<p>UKHSA–LSHTM PhD Scholarship. [TO DO: grant details.]</p>
+</div></section><section id="data-and-software-availability" class="level2 appendix"><h2 class="anchored quarto-appendix-heading">Data and software availability</h2><div class="quarto-appendix-contents">
+
+<p>[TO DO: GitHub repository and Zenodo DOI.]</p>
+</div></section><section id="ai-disclosure" class="level2 appendix"><h2 class="anchored quarto-appendix-heading">AI disclosure</h2><div class="quarto-appendix-contents">
+
+<p>[TO DO]</p>
+</div></section><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-EstimatingTimevaryingReproduction" class="csl-entry" role="listitem">
+Abbott, Sam. n.d. <em>Estimating the Time-Varying Reproduction Number of <span>SARS-CoV-2</span> Using National and Subnational Case Counts</em>.
+</div>
+<div id="ref-bosseScoringEpidemiologicalForecasts2023" class="csl-entry" role="listitem">
+Bosse, Nikos I., Sam Abbott, Anne Cori, Edwin van Leeuwen, Johannes Bracher, and Sebastian Funk. 2023. <span>“Scoring Epidemiological Forecasts on Transformed Scales.”</span> <em>PLOS Computational Biology</em> 19 (8): e1011393. <a href="https://doi.org/10.1371/journal.pcbi.1011393">https://doi.org/10.1371/journal.pcbi.1011393</a>.
+</div>
+<div id="ref-cranmerInterpretableMachineLearning2023" class="csl-entry" role="listitem">
+Cranmer, Miles. 2023. <em>Interpretable <span>Machine Learning</span> for <span>Science</span> with <span>PySR</span> and <span>SymbolicRegression</span>.jl</em>. arXiv:2305.01582. arXiv. <a href="https://doi.org/10.48550/arXiv.2305.01582">https://doi.org/10.48550/arXiv.2305.01582</a>.
+</div>
+<div id="ref-daviesEstimatedTransmissibilityImpact2021a" class="csl-entry" role="listitem">
+<span class="nocase">Davies, Nicholas G., Sam Abbott, Rosanna C. Barnard, et al.</span> 2021. <span>“Estimated Transmissibility and Impact of <span>SARS-CoV-2</span> Lineage <span>B</span>.1.1.7 in <span>England</span>.”</span> <em>Science (New York, N.y.)</em> 372 (6538): eabg3055. <a href="https://doi.org/10.1126/science.abg3055">https://doi.org/10.1126/science.abg3055</a>.
+</div>
+<div id="ref-gneitingStrictlyProperScoring2007" class="csl-entry" role="listitem">
+Gneiting, Tilmann, and Adrian E Raftery. 2007. <span>“Strictly <span>Proper Scoring Rules</span>, <span>Prediction</span>, and <span>Estimation</span>.”</span> <em>Journal of the American Statistical Association</em> 102 (477): 359–78. <a href="https://doi.org/10.1198/016214506000001437">https://doi.org/10.1198/016214506000001437</a>.
+</div>
+<div id="ref-heTemporalDynamicsViral2020" class="csl-entry" role="listitem">
+He, Xi, Eric H. Y. Lau, Peng Wu, et al. 2020. <span>“Temporal Dynamics in Viral Shedding and Transmissibility of <span>COVID-19</span>.”</span> <em>Nature Medicine</em> 26 (5): 672–75. <a href="https://doi.org/10.1038/s41591-020-0869-5">https://doi.org/10.1038/s41591-020-0869-5</a>.
+</div>
+<div id="ref-JHU_csse" class="csl-entry" role="listitem">
+<em>Johns <span>Hopkins University Center</span> for <span>Systems Science</span> and <span>Engineering</span>, <span>“<span>COVID-19 Data Repository</span>.”</span></em> n.d.
+</div>
+<div id="ref-kingmaAdamMethodStochastic2017" class="csl-entry" role="listitem">
+Kingma, Diederik P., and Jimmy Ba. 2017. <em>Adam: <span>A Method</span> for <span>Stochastic Optimization</span></em>. arXiv:1412.6980. arXiv. <a href="https://doi.org/10.48550/arXiv.1412.6980">https://doi.org/10.48550/arXiv.1412.6980</a>.
+</div>
+<div id="ref-kuwaharaPredictingCOVID19Pandemic2023" class="csl-entry" role="listitem">
+Kuwahara, Bruce, and Chris T. Bauch. 2023. <em>Predicting <span>COVID-19</span> Pandemic Waves with Biologically and Behaviorally Informed Universal Differential Equations</em>. medRxiv. <a href="https://doi.org/10.1101/2023.03.11.23287141">https://doi.org/10.1101/2023.03.11.23287141</a>.
+</div>
+<div id="ref-lauerIncubationPeriodCoronavirus2020" class="csl-entry" role="listitem">
+Lauer, Stephen A., Kyra H. Grantz, Qifang Bi, et al. 2020. <span>“The <span>Incubation Period</span> of <span>Coronavirus Disease</span> 2019 (<span>COVID-19</span>) <span>From Publicly Reported Confirmed Cases</span>: <span>Estimation</span> and <span>Application</span>.”</span> <em>Annals of Internal Medicine</em>, March, M20–0504. <a href="https://doi.org/10.7326/M20-0504">https://doi.org/10.7326/M20-0504</a>.
+</div>
+<div id="ref-lloyd-smithMaximumLikelihoodEstimation2007" class="csl-entry" role="listitem">
+Lloyd-Smith, James O. 2007. <span>“Maximum <span>Likelihood Estimation</span> of the <span>Negative Binomial Dispersion Parameter</span> for <span>Highly Overdispersed Data</span>, with <span>Applications</span> to <span>Infectious Diseases</span>.”</span> <em>PLoS ONE</em> 2 (2): e180. <a href="https://doi.org/10.1371/journal.pone.0000180">https://doi.org/10.1371/journal.pone.0000180</a>.
+</div>
+<div id="ref-zotero-item-1591" class="csl-entry" role="listitem">
+Nocedal, Jorge, and Stephen J Wright. 2006. <em>Numerical <span>Optimization</span></em>. Springer.
+</div>
+<div id="ref-pant-github-code" class="csl-entry" role="listitem">
+Pant, Binod, Marko Lalovic, István Z. Kiss, and Mauricio Santillana. 2025a. <em>Epi-Behavior-Models: <span>Repository</span>.</em>
+</div>
+<div id="ref-pantParadoxNeglectingChanges2025" class="csl-entry" role="listitem">
+Pant, Binod, Marko Lalovic, István Z. Kiss, and Mauricio Santillana. 2025b. <em>The <span>Paradox</span> of <span>Neglecting Changes</span> in <span>Behavior</span>: <span>How Standard Epidemic Models Misestimate Both Transmissibility</span> and <span>Final Epidemic Size</span></em>. medRxiv. <a href="https://doi.org/10.64898/2025.12.07.25341782">https://doi.org/10.64898/2025.12.07.25341782</a>.
+</div>
+<div id="ref-CurrentStateOpena" class="csl-entry" role="listitem">
+Philipps, Maren, Nina Schmid, and Jan Hasenauer. 2025. <em>Current State and Open Problems in Universal Differential Equations for Systems Biology Npj <span>Systems Biology</span> and <span>Applications</span></em>. Https://www.nature.com/articles/s41540-025-00550-w.
+</div>
+<div id="ref-puhachSARSCoV2ViralLoad2023" class="csl-entry" role="listitem">
+Puhach, Olha, Benjamin Meyer, and Isabella Eckerle. 2023. <span>“<span>SARS-CoV-2</span> Viral Load and Shedding Kinetics.”</span> <em>Nature Reviews Microbiology</em> 21 (3): 147–61. <a href="https://doi.org/10.1038/s41579-022-00822-w">https://doi.org/10.1038/s41579-022-00822-w</a>.
+</div>
+<div id="ref-wolfelVirologicalAssessmentHospitalized2020" class="csl-entry" role="listitem">
+Wölfel, Roman, Victor M. Corman, Wolfgang Guggemos, et al. 2020. <span>“Virological Assessment of Hospitalized Patients with <span>COVID-2019</span>.”</span> <em>Nature</em> 581 (7809): 465–69. <a href="https://doi.org/10.1038/s41586-020-2196-x">https://doi.org/10.1038/s41586-020-2196-x</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
