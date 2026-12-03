@@ -221,12 +221,11 @@ $$
 
 ::: {.callout-note title="Plan"}
 - **We assessed each model on two tasks: recovering the dynamics within the observed window, and predicting beyond it.**
-  - *Recovery* asks whether the model can reconstruct the infection trajectory and the transmission rate $β(I)$ from the data it was trained on. Since we are conducting a synthetic data experiment, we also assess recovery of the transmission rate $\beta(I)$ out of sample over the full prevalence range (0-100%) and also look at trying interpret the recovered functional form of $\beta(I)$, by applying symbolic regression to the trained neural network and comparing to the generating function. The ideal-conditions, observation-noise and sparse-sampling experiments are recovery tasks, with data covering days 1–365.
-  - *Prediction* asks whether a model trained on the start of an epidemic can make good forecasts. The truncated-window experiments are prediction tasks: we train on days $1, \dots, T$ and forecast days $T+1, \dots, T+28$.
-- **The two tasks are scored on different targets.**
-  - *Recovery*: CRPS of the infection trajectory on every day from 1 to 365, including days not observed in the sparse experiments, and CRPS of $β$ over the four prevalence ranges (see Baseline and evaluation).
-  - *Prediction*: CRPS of the 1–4 week forecast of the infection trajectory after day $T$, peak timing and size errors, and CRPS of $β$ over the four prevalence ranges, where the observed range is now the maximum $I/N$ seen up to day $T$.
-- **Both tasks use the same training process, so differences in performance reflect the data rather than the method.**
+  - *Recovery* asks whether the model can reconstruct the infection trajectory and the transmission rate $β(I)$ from the data it was trained on. Since we are conducting a synthetic data experiment, we assess recovery of the transmission rate $\beta(I)$ in sample over observed prevalence ranges, and out of sample over the full prevalence range (0-100%). We also look at trying to interpret the recovered functional form of $\beta(I)$, by applying symbolic regression to the trained neural network and comparing to the generating function. The ideal-conditions, observation-noise and sparse-sampling experiments are recovery tasks, with data covering days 1–365.
+  - *Prediction* asks whether a model trained on the start of an epidemic can make good forecasts. Here, we give our model only the early outbreak data and expand the size of the training window up to the full epidemic period. The truncated-window experiments are prediction tasks: we train on days $1, \dots, T$ and forecast days $T+1, \dots, T+28$.
+- **The two tasks are scored on different targets and have different validation sets (see Training).**
+  - *Recovery*: CRPS of the infection trajectory on every day from 1 to 365, including days not observed in the sparse experiments, and CRPS of $β$ over the four prevalence ranges (see Baseline and evaluation). We also recover the analytical form of the transmission rate and compare it to the generating function, as well as replacing $\beta$ with the analytical form and propagating the ODE forward to see if the infection trajectory is still recovered.
+  - *Prediction*: CRPS of the 1–4 week forecast of the infection trajectory after day $T$, peak timing and size errors, and CRPS of $β$ over the four prevalence ranges, where the observed range is now the maximum $I/N$ seen up to day $T$. [DECISION: is out-of-sample beta relevant for prediction or should I exclude it here and just focus on infectious trajectory scores?]
 :::
 
 ### Universal differential equation models
@@ -383,6 +382,7 @@ $$
 
   with $rCRPS < 1$ indicating the UDE outperforms the baseline.
   - Where we pool across functional forms, locations, forecast horizons, noise levels or training lengths, we report the ratio of the mean CRPS of the UDE to the mean CRPS of the baseline, rather than the mean of the rCRPS values, to avoid biasing the results [TODO: citation from Kaitlyn].
+  - For the prediction task, rCRPS is computed on the forecast window only and pooled over 1–4 week horizons.
   - We also report peak timing and peak size errors.
   - Key references: [@bracher2021].
 :::
@@ -394,18 +394,18 @@ $$
 ::: {.callout-note title="Plan"}
 - **Ideal conditions.** All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.
 - **Observation noise.** The same at 10 noise levels (0–0.4), 365 days of training data.
-- **Limited training data.** Noise-free data truncated at 19 training lengths (7–200 days), with 1–4 week forecasts from the end of training; data exposure expressed as % of the time to peak seen (100 × training length / peak day).
+- **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 3, 5, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
+- **Truncated training window (prediction).** Noise-free daily data on days $1, \dots, T$ for 19 training lengths ($T$ = 7–200), with 1–4 week forecasts from day $T$. Data exposure is expressed as % of the time to peak seen ($100 × T$ / peak day).
 - **Behavioural data.** Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.
 - [DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.
-- All experiments run in the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
 :::
 
 ### Implementation
 
 ::: {.callout-note title="Plan"}
 - We used Julia with DifferentialEquations.jl, Lux.jl, Optimization.jl, SciMLSensitivity.jl, Zygote.jl and SymbolicRegression.jl, and DrWatson for project management, on the LSHTM HPC cluster.
-- Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].
-- [TO DO] Make the repository public with a README that reproduces every figure, and get one group member to review it (group manual requirement).
+- [DECISION: how will I record computation time? ] Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].
+- [TO DO] Make the repository public with a README that reproduces every figure
 :::
 
 ## Results
@@ -471,7 +471,15 @@ All numbers below are placeholders from the upgrading report or test runs and mu
 - [DECISION] Include the MSE-on-noisy-data ablation (separating the loss effect from the noise effect), as planned in the upgrading report?
 :::
 
-### Limited training data
+### Sparse observations: recovery
+
+::: {.callout-note title="Plan"}
+- **[TO DO: not yet run] How sparse can the data be before recovery of the trajectory and β(I) breaks down?**
+  - Hypothesis: weekly data ($k = 7$) are enough to recover the trajectory and β in the observed range, because the full epidemic curve is still covered; fortnightly data lose the peak in fast epidemics.
+  - Figure (planned): "rCRPS against sampling interval $k$ for infections (all days, and unobserved days only) and β (observed / epidemic / full range), one panel per form."
+  - Check whether locations with early, sharp peaks (peak day 40–60) degrade first.
+:::
+### Truncated training windows: prediction
 
 ::: {.callout-note title="Plan"}
 - **The UDE needed data from part of the growth phase before it beat the baseline.**
