@@ -265,8 +265,10 @@ c0 = C0[location]
 # True transmission probability per contact
 rho_true = beta0 / c0
 
-# Define initial state
-u0 = [S0, E0, I0, R0_recovered, D0, c0]
+# Define initial state - contacts start at the first observed value, which is below the
+# baseline c0 because the generated contacts already respond to I0 on day 1
+# (c0 is still used for c_scale and rho_true)
+u0 = [S0, E0, I0, R0_recovered, D0, data_c[1]]
 
 # Divisor for the Delta I input to the NN
 dI_scale = dI_scaling == "N0" ? population : dI_scaling == "none" ? 1.0 : error("dI_scaling must be \"none\" or \"N0\"")

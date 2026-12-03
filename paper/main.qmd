@@ -227,7 +227,7 @@ $$
     - *Model 1: Can we learn how behaviour responds to epidemic dynamics?*
       - We assume the transmission rate is proportional to the number of contacts so $β = ρ \,c(t)$, and estimate $\rho$ as a free parameter. 
       - We introduce another state variable $dc/dt$ into our system, that represents how contacts change over time.
-      - We set $dc/dt = c·g^\psi_{NN}(I/N₀, ΔI/N₀, c/c₀)$ with $ΔI = dI/dt$ and $c(0) = c₀$ known, where $g^\psi_{NN}$ is our neural network that is trying to learn how behaviour responds to the epidemic dynamics.  
+      - We set $dc/dt = c·g^\psi_{NN}(I/N₀, ΔI/N₀, c/c₀)$ with $ΔI = dI/dt$ and $c(0)$ set to the first observed contact value (slightly below $c₀$, because contacts have already responded to $I(0)$), where $g^\psi_{NN}$ is our neural network that is trying to learn how behaviour responds to the epidemic dynamics.  
       - The contact network has 3 inputs, two hidden layers of 5 neurons each, GELU activation functions, and an identity output that allows $dc/dt$ to be negative, reflecting when contacts decrease. 
       - Fitting contacts as a state, not as an interpolated input, lets the model run forward without future survey data.
     - *Model 2: Can we relax the assumption that transmission is proportional to contacts and learn the transmission–contact relationship itself?*
