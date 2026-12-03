@@ -221,8 +221,8 @@ $$
 
 ::: {.callout-note title="Plan"}
 - **We assessed each model on two tasks: recovering the dynamics within the observed window, and predicting beyond it.**
-  - *Recovery* asks whether the model can reconstruct the infection trajectory and the transmission rate $β(I)$ from the data it was trained on. The ideal-conditions, observation-noise and sparse-sampling experiments are recovery tasks, with data covering days 1–365.
-  - *Prediction* asks whether a model trained on the start of an epidemic can forecast its course. The truncated-window experiments are prediction tasks: we train on days $1, \dots, T$ and forecast days $T+1, \dots, T+28$.
+  - *Recovery* asks whether the model can reconstruct the infection trajectory and the transmission rate $β(I)$ from the data it was trained on. Since we are conducting a synthetic data experiment, we also assess recovery of the transmission rate $\beta(I)$ out of sample over the full prevalence range (0-100%) and also look at trying interpret the recovered functional form of $\beta(I)$, by applying symbolic regression to the trained neural network and comparing to the generating function. The ideal-conditions, observation-noise and sparse-sampling experiments are recovery tasks, with data covering days 1–365.
+  - *Prediction* asks whether a model trained on the start of an epidemic can make good forecasts. The truncated-window experiments are prediction tasks: we train on days $1, \dots, T$ and forecast days $T+1, \dots, T+28$.
 - **The two tasks are scored on different targets.**
   - *Recovery*: CRPS of the infection trajectory on every day from 1 to 365, including days not observed in the sparse experiments, and CRPS of $β$ over the four prevalence ranges (see Baseline and evaluation).
   - *Prediction*: CRPS of the 1–4 week forecast of the infection trajectory after day $T$, peak timing and size errors, and CRPS of $β$ over the four prevalence ranges, where the observed range is now the maximum $I/N$ seen up to day $T$.
