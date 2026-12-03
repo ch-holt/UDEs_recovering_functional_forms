@@ -103,9 +103,10 @@ function generate_synthetic_data(fixed_p, varying_p, obs_length, location, beta_
 
     
     println("Adding noise to the infectious trajectory for $(location)")
-
+    rng = Xoshiro(hash((location, beta_name)))
     for noise in noise_levels
-        noisy_i_traj, r = add_neg_bin_noise(i_traj, noise)
+        
+        noisy_i_traj, r = add_neg_bin_noise(i_traj, noise, rng)
         fname_noisy = "noise=$(noise).jld2"
         save(datadir("exp_pro","synthetic_data","synthetic_trajectories_HQ_$(beta_name)", "synthetic_$(location)", fname_noisy),
             "fixed_p", fixed_p, "varying_p", varying_p, "days", 1:obs_length,

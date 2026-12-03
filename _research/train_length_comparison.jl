@@ -27,16 +27,15 @@ beta_func_name = "beta_exp"
 multistart     = true
 noise          = 0.0
 
-# Training lengths to overlay. Each entry specifies the training length to
-# include, the MS_limit (multistart validation-loss threshold) used to
-# select seeds for that particular training length, and the colour to plot
-# it in. Add/remove entries here to control which training lengths appear.
+# Training lengths to overlay, and the colour to plot each in. Add/remove entries here to control which
+# training lengths appear. Seeds for every training length are the ones chosen by the multistart selection
+# rule in scripts/multistart.jl (seeds_to_keep_selected.jld2).
 train_length_configs = [
-    (train_length=55,  MS_limit=0.6, colour=:navy),
-    (train_length=60,  MS_limit=0.7, colour=:dodgerblue),
-    (train_length=75, MS_limit=0.5, colour=:orange),
-    (train_length=150, MS_limit=0.1, colour=:red),
-    (train_length=200, MS_limit=0.3, colour=:purple),
+    (train_length=55,  colour=:navy),
+    (train_length=60,  colour=:dodgerblue),
+    (train_length=75,  colour=:orange),
+    (train_length=150, colour=:red),
+    (train_length=200, colour=:purple),
 ]
 
 # Rolling-forecast horizons — (start, end) in days-after-training-cutoff.
@@ -87,13 +86,17 @@ valid_configs  = NamedTuple[]
 
 for cfg in train_length_configs
     train_length = cfg.train_length
-    MS_limit     = cfg.MS_limit
+    MS_limit     = MS_SELECTED
 
     sim_name = "UDE_single_beta=$(beta_func_name)_adam=2500_lbfgs=2000_traindata=$(train_length)_noise=$(noise)"
     sim_dir  = datadir("exp_pro", "sims", model_name, sim_name, "synthetic_$(location)")
 
     if !isdir(sim_dir)
         println("Skipping train_length=$(train_length) — directory not found")
+        continue
+    end
+    if multistart && !isfile(seeds_file(sim_dir, MS_limit))
+        println("Skipping train_length=$(train_length) — no selected seeds (run scripts/multistart.jl)")
         continue
     end
 

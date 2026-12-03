@@ -94,11 +94,13 @@ function beta0_uncertainty(best_p, predict_ude, training_data, u0, noise)
         sigma2_hat = sum(resid .^ 2) / (length(tpts) - 1)
         var_beta0 = sigma2_hat / (J' * J)[1, 1]
     else
-        # loss_ude is already the negative binomial NLL here (up to beta0-independent
-        # constants), so its Hessian directly gives the Fisher information.
+        # loss_ude is already the negative binomial NLL here (up to constants), so
+        # its Hessian over (beta0, log_phi) is the observed Fisher information.
+        # Var(beta0) is the beta0 entry of the INVERSE Hessian, which accounts for
+        # phi being estimated too; 1/H[1,1] would treat phi as known (too narrow a CI).
         nll(p) = loss_ude(p, predict_ude, training_data, u0, tpts, noise)
         H = ForwardDiff.hessian(nll, best_p)
-        var_beta0 = 1 / H[1, 1]
+        var_beta0 = inv(H)[1, 1]
     end
 
     se_beta0 = sqrt(var_beta0)
@@ -112,7 +114,8 @@ end
 FUNCTION TO TRAIN UDE MODEL ON SINGLE DATASET
 =========================================================#
 
-function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbfgs, adam_learning_rate)
+# Pass the regularisation function in, so when we have two NNs we can regularise both weights
+function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbfgs, adam_learning_rate, reg_fn = theta -> regularisation(theta.nn_params), diag_fn=nothing)
 
     # Set up optimisation (first Adam then LBFGS)
     optimised_state = Optimisers.setup(Optimisers.Adam(adam_learning_rate), p)
@@ -124,6 +127,7 @@ function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbf
 
     # Create 1D vector to track losses during training
     train_losses = Float64[]
+    diags=[]
     val_losses = Float64[]
 
     best_loss = Inf
@@ -132,7 +136,7 @@ function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbf
     for iter in 1:maxiters_adam
 
         # Compute the loss, predicted infections and gradient function
-        train_l, back_all = pullback(theta -> loss_fn(theta, train_tpts) + regularisation(theta.nn_params), p)
+        train_l, back_all = pullback(theta -> loss_fn(theta, train_tpts) + reg_fn(theta), p)
         iter % 50 == 0 && println("Iteration $iter, Loss: $train_l")
         # Evaluate the gradient of the loss w.r.t p
         grad = back_all((one(train_l)))[1]
@@ -152,9 +156,10 @@ function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbf
         push!(train_losses, train_l)
 
         # Compute validation loss
-        val_l = loss_fn(p, val_tpts) + regularisation(p.nn_params)
+        val_l = loss_fn(p, val_tpts) + reg_fn(p)
         push!(val_losses, val_l)
-
+        # store diagnostics
+        diag_fn === nothing || push!(diags, diag_fn(p))
         # Store best iteration (minimising validation loss)
         if val_l < best_loss
             best_loss = val_l
@@ -169,11 +174,12 @@ function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbf
     # Then do LBFGS optimisation
     adtype = Optimization.AutoZygote()
     optfunc   = Optimization.OptimizationFunction(
-                 (theta, _) -> loss_fn(theta, train_tpts) + regularisation(theta.nn_params),
+                 (theta, _) -> loss_fn(theta, train_tpts) + reg_fn(theta),
                  adtype)
     optprob = Optimization.OptimizationProblem(optfunc, best_p)
 
     iter_lbfgs = Ref(0)
+    res = nothing
     try
         res = Optimization.solve(
             optprob,
@@ -183,9 +189,10 @@ function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbf
                 push!(train_losses, train_l)
 
                 # Compute validation loss
-                val_l = loss_fn(state.u, val_tpts) + regularisation(state.u.nn_params)
+                val_l = loss_fn(state.u, val_tpts) + reg_fn(state.u)
                 push!(val_losses, val_l)
-
+                # store diagnostics
+                diag_fn === nothing || push!(diags, diag_fn(state.u))
                 if val_l < best_loss
                     best_loss = val_l
                     best_p = state.u
@@ -199,7 +206,20 @@ function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbf
     catch e
         println("LBFGS failed ($e), returning best Adam parameters.")
     end
+    # Record why LBFGS stopped and some diagnostics
+    lbfgs_info = if res === nothing
+        (termination = "exception",)
+    else
+        o = res.original
+        (retcode     = string(res.retcode),
+         termination = string(Optim.termination_code(o)),
+         stopped_by  = o.stopped_by,           # true/false per stopping reason, incl. ls_failed, g_converged, f_increased
+         iterations  = Optim.iterations(o),
+         g_residual  = Optim.g_residual(o),    # gradient size at the end
+         f_calls     = Optim.f_calls(o),
+         g_calls     = Optim.g_calls(o))
+    end
+    println("LBFGS stopped: $(lbfgs_info.termination) after $(iter_lbfgs[]) callback iterations")
 
-
-    return best_p, train_losses, val_losses
+    return best_p, train_losses, val_losses, diags, lbfgs_info 
 end

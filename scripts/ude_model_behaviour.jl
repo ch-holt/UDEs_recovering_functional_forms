@@ -1,5 +1,5 @@
 #========================================================
-SCRIPT TO TRAIN THE UDE MODEL WOITH BEHAVIOURAL DATA
+SCRIPT TO TRAIN THE UDE MODEL WITH BEHAVIOURAL DATA
 =========================================================#  
 
 using DrWatson
@@ -25,7 +25,7 @@ using UDE_FUNCTIONAL_FORMS
 MAIN FUNCTION TO TRAIN THE UDE AND SAVE THE RESULTS
 =========================================================# 
 
-function run_model(sim_name, contact_function, beta_function, rho_true, location, data_I, true_data_I, data_c, train_length, u0, seed, predict_ude, contact_network, prob_ude, noise, r, solver; maxiters_adam, maxiters_lbfgs, adam_learning_rate, number_of_nn_inputs=1, model_name, days, delta, population, dI_scale, c_scale)
+function run_model(sim_name, contact_function, beta_function, rho_true, location, data_I, true_data_I, data_c, train_length, u0, seed, predict_ude, contact_network, prob_ude, noise, r, solver; maxiters_adam, maxiters_lbfgs, adam_learning_rate, number_of_nn_inputs=1, model_name, days, delta, population, dI_scale, c_scale, c_loss_norm)
     println("Starting run: on thread $(Threads.threadid())")
     t_start = time()
     rng = Random.seed!(seed)
@@ -38,9 +38,9 @@ function run_model(sim_name, contact_function, beta_function, rho_true, location
     # Random starting noise level for each seed (multistart), log-uniform on [1e-3, 1]
     phi_init = exp(rand(rng, Uniform(log(1e-3), log(1.0))))
 
-    # Random starting rho for each seed, 
-    # Rho is a probability so it's uniform on [0, 1], stored on logit scale
-    rho_init = rand(rng, Uniform(0.0, 1.0))
+    # Random starting rho for each seed,
+    # Rho is a probability so it's uniform on [0, rho_max] (rho_max = 1 by default), stored on logit scale
+    rho_init = rand(rng, Uniform(0.0, rho_max))
 
     # Combine all parameters into a single object for optimisation
     # We use the logit function to put rho on the real line for optimisation
@@ -49,7 +49,7 @@ function run_model(sim_name, contact_function, beta_function, rho_true, location
 
     training_data_I = data_I[1:train_length]
     training_data_c = data_c[1:train_length]
-    loss_fn = (θ, tpts) -> loss_ude_behaviour(θ, predict_ude, training_data_I, training_data_c, u0, tpts, noise)
+    loss_fn = (θ, tpts) -> loss_ude_behaviour(θ, predict_ude, training_data_I, training_data_c, u0, tpts, noise; c_loss_norm=c_loss_norm)
 
     # Make sure to start with a stable parameterisation
     l_init = loss_fn(p_init, 1:train_length)
@@ -62,14 +62,20 @@ function run_model(sim_name, contact_function, beta_function, rho_true, location
         p = ComponentArray(p)
         p = Float64.(p)
         phi_init = exp(rand(rng, Uniform(log(1e-3), log(1.0))))
-        rho_init = rand(rng, Uniform(0.0, 1.0))
+        rho_init = rand(rng, Uniform(0.0, rho_max))
         p_init = noise == 0 ? ComponentArray(nn_params = p, logit_rho = log(rho_init / (1 - rho_init))) :
                             ComponentArray(nn_params = p, log_phi = log(phi_init), logit_rho = log(rho_init / (1 - rho_init)))
         l_init = loss_fn(p_init, 1:train_length)
     end
-
-    p_trained, train_losses_final, val_losses_final = train_ude_single_dataset(p_init, loss_fn, length(training_data_I); maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
-
+    diag_fn = !solver_diag ? nothing : θ -> try
+        d = solver_diagnostics(prob_ude, θ, u0, solver)
+        merge(d, (rho = 1 / (1 + exp(-θ.logit_rho)),))
+    catch e
+        (error = sprint(showerror, e),)
+    end
+    p_trained, train_losses_final, val_losses_final, solver_diags, lbfgs_info = train_ude_single_dataset(
+        p_init, loss_fn, length(training_data_I); maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, 
+        adam_learning_rate=adam_learning_rate, diag_fn=diag_fn)
     # Recover the jointly estimated noise level (only estimated when noise>0)
     phi_hat = noise == 0 ? missing : exp(p_trained.log_phi)
     rho_hat = 1 / (1 + exp(-p_trained.logit_rho))
@@ -125,7 +131,8 @@ function run_model(sim_name, contact_function, beta_function, rho_true, location
 		"location", location, "population", population, "p", p_trained, "train_losses", train_losses_final, "val_losses", val_losses_final, "prediction", Array(long_term_pred), "beta_prediction", beta_hat,
 		"contact_prediction", c_hat, "NN_approx", g_traj, "days", days, "seed", seed, "noise", noise, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_contacts", loss_contacts, "loss_beta", loss_beta,
         "phi_init", phi_init, "phi_hat", phi_hat, "rho_init", rho_init, "rho_hat", rho_hat, "rho_true", rho_true, "rho_rel_error", rho_rel_error,"solve_failed", solve_failed, "n_days_solved", n_days_solved,
-        "n_reinit", n_reinit, "l_init", l_init, "dI_scale", dI_scale, "c_scale", c_scale, "elapsed_seconds", elapsed)
+        "n_reinit", n_reinit, "l_init", l_init, "dI_scale", dI_scale, "c_scale", c_scale, "c_loss_norm", c_loss_norm, "rho_max", rho_max, "maxiters_adam", maxiters_adam, "maxiters_lbfgs", maxiters_lbfgs, "adam_learning_rate", adam_learning_rate, 
+        "elapsed_seconds", elapsed, "solver_diags", solver_diags, "lbfgs_info", lbfgs_info)
 
 	println("Finished run: $(location) on thread $(Threads.threadid())")
 
@@ -153,11 +160,27 @@ const solver = AutoTsit5(Rosenbrock23())
 const n_seeds = parse(Int, get(ARGS, 5, "100"))
 # Scaling of the Delta I input to the NN - "none" (raw counts per day) or "N0" (divided by the initial population)
 const dI_scaling = get(ARGS, 7, "none")
-# Scaling of the contact input to the NN - "none" (raw), "100" (divided by 100) or "sum" (divided by the sum of the training contacts)
+# Scaling of the contact input to the NN - "none" (raw), "100" (divided by 100), "sum" (divided by the sum of the training contacts) or "c0" (divided by the initial contact rate)
 const c_scaling = get(ARGS, 8, "none")
+# Normalise the contact loss by the range (max - min) of the contact data - "true" (default) or "false" (raw squared error)
+const c_loss_norm = parse(Bool, get(ARGS, 9, "true"))
+# Upper bound of the uniform prior for the initial rho - default 1.0 (rho_init ~ Uniform(0, rho_max))
+const rho_max = parse(Float64, get(ARGS, 10, "1.0"))
+(0 < rho_max <= 1) || error("rho_max must be in (0, 1]")
+# Optimiser settings - defaults 2500 Adam iterations, 2000 LBFGS iterations, Adam step size 1e-3
+const maxiters_adam = parse(Int, get(ARGS, 11, "2500"))
+const maxiters_lbfgs = parse(Int, get(ARGS, 12, "2000"))
+const adam_learning_rate = parse(Float64, get(ARGS, 13, "1e-3"))
+# solver diagnostics
+# Optional: record solver diagnostics every iteration - default false
+const solver_diag = parse(Bool, get(ARGS, 14, "false"))
+# Optional comma-separated seed list (e.g. "5,12,22") - default 1:n_seeds
+const seeds = length(ARGS) >= 15 ? parse.(Int, split(ARGS[15], ",")) : (1:n_seeds)
+# Non-default optimiser settings are added to the sim_name so they don't mix with earlier runs
+const optim_suffix = (maxiters_adam, maxiters_lbfgs, adam_learning_rate) == (2500, 2000, 1e-3) ? "" : "_adam=$(maxiters_adam)_lbfgs=$(maxiters_lbfgs)_lr=$(adam_learning_rate)"
 
 # print settings
-println("Settings: contact=$(contact_function), noise=$(noise), train_length=$(train_length), dI_scaling=$(dI_scaling), c_scaling=$(c_scaling)")
+println("Settings: contact=$(contact_function), noise=$(noise), train_length=$(train_length), dI_scaling=$(dI_scaling), c_scaling=$(c_scaling), c_loss_norm=$(c_loss_norm), rho_max=$(rho_max), maxiters_adam=$(maxiters_adam), maxiters_lbfgs=$(maxiters_lbfgs), adam_learning_rate=$(adam_learning_rate)")
 
 # Define the timespan for the ODE solver
 tspan = [1, train_length]
@@ -188,17 +211,13 @@ activation_function = gelu
 # Final activation function. The NN is representing change in contact rate which can be positive or negative -> use the identity function
 final_activation_function = identity
 number_of_nn_inputs = 1
-adam_learning_rate = 1e-3
-
-maxiters_adam = 2500
-maxiters_lbfgs = 2000
 
 const r = noise == 0 ? Inf : 1 / noise^2
 
 
 
 model_name = "ude_behaviour_model1"
-sim_name = "UDE_behaviour_model1_contact=$(contact_function)_traindata=$(train_length)_noise=$(noise)_dI=$(dI_scaling)_c=$(c_scaling)_c_loss_norm_reinit"
+sim_name = "UDE_behaviour_model1_contact=$(contact_function)_traindata=$(train_length)_noise=$(noise)_dI=$(dI_scaling)_c=$(c_scaling)_c_loss_$(c_loss_norm ? "norm" : "raw")_reinit$(rho_max == 1.0 ? "" : "_rhomax=$(rho_max)")$(optim_suffix)$(solver_diag ? "_solverdiag" : "")"
 
 if !isdir(datadir("exp_pro","sims", model_name, sim_name))
     mkpath(datadir("exp_pro","sims", model_name, sim_name))
@@ -246,17 +265,19 @@ c0 = C0[location]
 # True transmission probability per contact
 rho_true = beta0 / c0
 
-# Define initial state
-u0 = [S0, E0, I0, R0_recovered, D0, c0]
+# Define initial state - contacts start at the first observed value, which is below the
+# baseline c0 because the generated contacts already respond to I0 on day 1
+# (c0 is still used for c_scale and rho_true)
+u0 = [S0, E0, I0, R0_recovered, D0, data_c[1]]
 
 # Divisor for the Delta I input to the NN
 dI_scale = dI_scaling == "N0" ? population : dI_scaling == "none" ? 1.0 : error("dI_scaling must be \"none\" or \"N0\"")
 # Divisor for the contact input to the NN (only uses the training period)
 c_scale = c_scaling == "none" ? 1.0 : c_scaling == "100" ? 100.0 : c_scaling == "sum" ? sum(data_c[1:train_length]) :
-          error("c_scaling must be \"none\", \"100\" or \"sum\"")
+          c_scaling == "c0" ? c0 : error("c_scaling must be \"none\", \"100\", \"sum\" or \"c0\"")
 
 # run the model on multiple threads
-Threads.@threads for i = 1:n_seeds
+Threads.@threads for i in seeds
     # Resume support: skip a seed whose results already exist, so a rerun (e.g. after
     # a timeout or crash) only computes the seeds still missing instead of starting
     # over from seed 1.
@@ -281,7 +302,7 @@ Threads.@threads for i = 1:n_seeds
         run_model(sim_name, contact_function, beta_function, rho_true, location, data_I, true_data_I, data_c,train_length, u0, i, predict_ude, contact_network, prob_ude, noise, r, solver;
             maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs,
             number_of_nn_inputs=number_of_nn_inputs, adam_learning_rate=adam_learning_rate,
-            model_name=model_name, days=days, delta=delta, population=population, dI_scale=dI_scale, c_scale=c_scale)
+            model_name=model_name, days=days, delta=delta, population=population, dI_scale=dI_scale, c_scale=c_scale, c_loss_norm=c_loss_norm)
     catch e
         println("Error occurred for seed $(i): $e")
     end

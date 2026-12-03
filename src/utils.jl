@@ -45,13 +45,19 @@ function extract_best_ude(root, obs, multistart, MS_limit)
     return I_nn, best_results, folder
 end
 
+# Multistart seed file written by scripts/multistart.jl. MS_limit = "selected" gives the seeds chosen by
+# the multistart selection rule (seeds_to_keep_selected.jld2); a number gives a fixed MS cut.
+const MS_SELECTED = "selected"
+seeds_file(root, MS_limit) =
+    joinpath(root, MS_limit == MS_SELECTED ? "seeds_to_keep_selected.jld2" : "seeds_to_keep_MS=$(MS_limit).jld2")
+
 function get_seed_folders(root, multistart, MS_limit)
         # Find all seed folders kept
     # If multistart then only use seeds_to_keep
     if !multistart
         seed_folders   = filter(f -> occursin(r"simulation_seed=", f), readdir(root))
     else
-        seeds_to_keep = JLD2.load(joinpath(root, "seeds_to_keep_MS=$(MS_limit).jld2"))["seeds_to_keep"]
+        seeds_to_keep = JLD2.load(seeds_file(root, MS_limit))["seeds_to_keep"]
         seed_folders = ["simulation_seed=$(s)" for s in seeds_to_keep]
     end
     println("Found $(length(seed_folders)) seed simulations in $(root)")
@@ -94,9 +100,7 @@ ADD NEGATIVE BINOMIAL NOISE
 ==============================================================# 
 
 
-function add_neg_bin_noise(data, noise_level)
-    # Fix a seed for reproducibility
-    rng=Random.seed!(1234)
+function add_neg_bin_noise(data, noise_level, rng)
     if noise_level == 0
         return copy(data), Inf
     end
