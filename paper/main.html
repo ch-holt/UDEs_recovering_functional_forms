@@ -9,7 +9,7 @@
 <meta name="author" content="Charlotte Holt">
 <meta name="author" content="Daniela De Angelis">
 <meta name="author" content="Sebastian Funk">
-<meta name="dcterms.date" content="2026-12-02">
+<meta name="dcterms.date" content="2026-12-03">
 
 <title>Title to be chosen</title>
 <style>
@@ -146,7 +146,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 2, 2026</p>
+      <p class="date">December 3, 2026</p>
     </div>
   </div>
   
@@ -457,7 +457,7 @@ Table&nbsp;1: Parameters used to generate each epidemic trajectory. Location-spe
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>In the main UDE, we attempt to learn the unknown time-varying transmissin rate by replacing β(I) with a neural network.</strong>
+<li><strong>In the main UDE, we attempt to learn the unknown time-varying transmission rate by replacing β(I) with a neural network.</strong>
 <ul>
 <li>We replace the transmission rate with a feed-forward network with two hidden layers of 5 neurons each, GELU activation functions. Our neural network takes normalised prevalence <span class="math inline">\(I(t)/N(0)\)</span> as input and returns <span class="math inline">\(β\)</span> through a softplus final activation functon.</li>
 <li>This final activation function ensures that <span class="math inline">\(β\)</span> is always positive, so <span class="math inline">\(β ≥ 0\)</span>.</li>
@@ -536,7 +536,7 @@ L^X_{LN/G}(\theta) = ...
 <ul>
 <li>The ODE is solved with AutoTsit5(Rosenbrock23()) at default tolerances (reltol 10⁻³), chosen from a comparison of solvers and tolerances to balance performance and computational efficiency (further details in the SI). This is a non-stiff solver that can switch to using a stiff solver when necessary.</li>
 <li>Our neural network parameters are randomly initialised using Lux.jl’s default initialisation.</li>
-<li>In the noisy data case, we initialise <span class="math inline">\(φ\)</span> from a log-uniform distribution on <span class="math inline">\([10^{3}, 1]\)</span> [TODO: A sensitivity analysis on the choice of initialisation range for <span class="math inline">\(\phi\)</span> can be found in the SI, or reference?].</li>
+<li>In the noisy data case, we initialise <span class="math inline">\(φ\)</span> from a log-uniform distribution on <span class="math inline">\([10^{-3}, 1]\)</span> [TODO: A sensitivity analysis on the choice of initialisation range for <span class="math inline">\(\phi\)</span> can be found in the SI, or reference?].</li>
 <li>In the behavioural model 1, we initialise <span class="math inline">\(ρ\)</span> from a uniform distribution on <span class="math inline">\([0, 0.25]\)</span>. A sensitivity analysis on the choice of the initialisation range for <span class="math inline">\(ρ\)</span> can be found in the SI [TODO: I only tested between 0 and 1 so try otgher bounds, or calculation ? rho = beta/c0 so roughly what is feasible].</li>
 <li>[DECISION: In behavioural model 3 we initialise <span class="math inline">\(\tau\)</span> from…]</li>
 <li>In the behavioural models, initial values are redrawn if the initial loss exceeds <span class="math inline">\(10⁴\)</span> (following <span class="citation" data-cites="kuwaharaPredictingCOVID19Pandemic2023">(<a href="#ref-kuwaharaPredictingCOVID19Pandemic2023" role="doc-biblioref">Kuwahara and Bauch 2023</a>)</span>), which cut failed fits from 38% to 3%, further details in the SI.</li>
@@ -547,7 +547,7 @@ L^X_{LN/G}(\theta) = ...
 <li><em>Recovery</em>: Every 5th day is held out for validation</li>
 <li><em>Prediction</em>: [TODO: The last 28 days are held out for validation. Where 28 days of training data are not available, we take the last 20% as validation.]</li>
 </ul></li>
-<li>In both cases, we keep the parameters that minimise the training objective on the validation set across both optimiser stages (mote that this validation loss includes regularisation).</li>
+<li>In both cases, we keep the parameters that minimise the training objective on the validation set across both optimiser stages (note that this validation loss includes regularisation).</li>
 <li>If LBFGS throws an error, we return the best parameters found so far.</li>
 <li>Alternative train / validation splits were explored and can be found in the SI</li>
 </ul></li>
@@ -557,7 +557,7 @@ L^X_{LN/G}(\theta) = ...
 <li>Some UDE fits fail because the UDE system becomes stiff making the loss landscape rough. Our parameters get stuck in a local minima rather than a global minima, causing the loss to plateau and LBFGS to stop early.</li>
 <li>We did some diagnostics and found that it was hard to identify which initialisations will fail during training, and that we could only identify them retrospectively looking at the validation loss and the resulting curves, more information in the SI [TODO: check with Nina whether this is correct explanation, find a citation, refine what will go in the SI, add this in discussion as future work?] <span class="citation" data-cites="CurrentStateOpena">(<a href="#ref-CurrentStateOpena" role="doc-biblioref">Philipps et al. 2025</a>)</span>.</li>
 <li>Therefore, we chose to train multiple initialisations and retain only those that came within a certain threshold. [TODO: If any initialisations were rejected, we re-initialised them until we formed an ensemble of 100 UDEs that are all good fits to the training data.]</li>
-<li>We also discarded initialisations whose 3-year forecast exceeded the population, then ranked the rest by validation loss and retained the best fraction.</li>
+<li>We also discarded initialisations whose 3-year forecast exceeded the population.</li>
 <li>The thresholds were chosen heuristically as follows [CHECK: do I include reglarisation here?]:
 <ul>
 <li>Main UDE model - no noise: <span class="math inline">\(L_{MSE}^{I_{\text{val}}}(\theta) &lt; 10^{-3}\)</span></li>
@@ -649,7 +649,7 @@ rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
 <ul>
 <li>Where we pool across functional forms, locations, forecast horizons, noise levels or training lengths, we report the ratio of the mean CRPS of the UDE to the mean CRPS of the baseline, rather than the mean of the rCRPS values, to avoid biasing the results [TODO: citation from Kaitlyn].</li>
 <li>We also report peak timing and peak size errors.</li>
-<li>Key references: <span class="citation" data-cites="gneiting2007 bosse2023transform ferro2014fair bracher2021">(<a href="#ref-gneiting2007" role="doc-biblioref"><strong>gneiting2007?</strong></a>; <a href="#ref-bosse2023transform" role="doc-biblioref"><strong>bosse2023transform?</strong></a>; <a href="#ref-ferro2014fair" role="doc-biblioref"><strong>ferro2014fair?</strong></a>; <a href="#ref-bracher2021" role="doc-biblioref"><strong>bracher2021?</strong></a>)</span>.</li>
+<li>Key references: <span class="citation" data-cites="bracher2021">(<a href="#ref-bracher2021" role="doc-biblioref"><strong>bracher2021?</strong></a>)</span>.</li>
 </ul></li>
 </ul>
 </div>
