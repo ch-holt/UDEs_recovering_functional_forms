@@ -20,7 +20,7 @@ function train_baseline_single_dataset(p, predict_ude, training_data, u0, noise;
 
     for iter in 1:maxiters_adam
 
-        train_l, back_all = pullback(theta -> loss_ude(theta, predict_ude, training_data, u0, tpts, noise), p)
+        train_l, back_all = pullback(theta -> loss_ude(theta, predict_ude, training_data, u0, tpts, noise; model=:baseline), p)
         iter % 50 == 0 && println("Iteration $iter, Loss: $train_l")
         grad = back_all((one(train_l)))[1]
 
@@ -49,7 +49,7 @@ function train_baseline_single_dataset(p, predict_ude, training_data, u0, noise;
     # Then LBFGS
     adtype = Optimization.AutoZygote()
     optfunc = Optimization.OptimizationFunction(
-        (theta, _) -> loss_ude(theta, predict_ude, training_data, u0, tpts, noise),
+        (theta, _) -> loss_ude(theta, predict_ude, training_data, u0, tpts, noise, model=:baseline),
         adtype)
     optprob = Optimization.OptimizationProblem(optfunc, best_p)
 
@@ -82,26 +82,16 @@ FUNCTION TO ESTIMATE UNCERTAINTY ON THE FITTED beta0
 VIA A LAPLACE / DELTA-METHOD APPROXIMATION AT THE OPTIMUM
 =========================================================#
 
-function beta0_uncertainty(best_p, predict_ude, training_data, u0, noise)
+function beta0_uncertainty(best_p, predict_ude, training_data, u0)
 
     tpts = eachindex(training_data)
 
-    if noise == 0
-        # loss_ude is NMSE - use standard nonlinear least squares
-        # (delta-method) formula
-        J = ForwardDiff.jacobian(p -> predict_ude(p, u0)[tpts], best_p)
-        resid = predict_ude(best_p, u0)[tpts] .- training_data[tpts]
-        sigma2_hat = sum(resid .^ 2) / (length(tpts) - 1)
-        var_beta0 = sigma2_hat / (J' * J)[1, 1]
-    else
-        # loss_ude is already the negative binomial NLL here (up to constants), so
-        # its Hessian over (beta0, log_phi) is the observed Fisher information.
-        # Var(beta0) is the beta0 entry of the INVERSE Hessian, which accounts for
-        # phi being estimated too; 1/H[1,1] would treat phi as known (too narrow a CI).
-        nll(p) = loss_ude(p, predict_ude, training_data, u0, tpts, noise)
-        H = ForwardDiff.hessian(nll, best_p)
-        var_beta0 = inv(H)[1, 1]
-    end
+    # loss_ude is NMSE for baseline - use standard nonlinear least squares
+    # (delta-method) formula
+    J = ForwardDiff.jacobian(p -> predict_ude(p, u0)[tpts], best_p)
+    resid = predict_ude(best_p, u0)[tpts] .- training_data[tpts]
+    sigma2_hat = sum(resid .^ 2) / (length(tpts) - 1)
+    var_beta0 = sigma2_hat / (J' * J)[1, 1]
 
     se_beta0 = sqrt(var_beta0)
     beta0_hat = best_p.beta0

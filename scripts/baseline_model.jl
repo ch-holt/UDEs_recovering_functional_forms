@@ -24,36 +24,13 @@ using UDE_FUNCTIONAL_FORMS
 DEFINE HYPERPARAMETERS
 =========================================================#
 
-# Two sweeps, matching _research/present_results_noise.jl and
-# _research/present_results_trainlength.jl exactly, each run for all three
-# beta functional forms:
-#   - noise sweep:        train_length=365, noise in NOISE_LEVELS
-#   - train_length sweep: noise=0.0,        train_length in TRAIN_LENGTHS
-# over every location that has the matching UDE run on disk.
-# sim_name already encodes beta=/traindata=/noise=, so each combo lands under
-# its own name automatically.
 const NOISE_LEVELS  = [0.0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4]
 const TRAIN_LENGTHS = [7, 14, 21, 28, 35, 42, 49, 56, 60, 63, 70, 77, 84, 91, 100, 125, 150, 175, 200, 365]
 
-# Baseline is a fixed, arm-independent reference (a single constant-beta fit
-# per location/beta-form/train_length/noise), shared by every solver arm
-# being compared. Tsit5 — the original solver baseline was always fit with
-# (proven fast: ~2s/location locally, vs. Vern7's 35+ hour estimate on the
-# HPC), refit here against the new synthetic_trajectories_HQ_ ground truth
-# so baseline's fit target matches what every arm is actually scored
-# against (the pre-existing local baseline predates even the _RB_ data).
-const BASELINE_SOLVER = Tsit5()
+# Solver to match the UDE
+const BASELINE_SOLVER = AutoTsit5(Rosenbrock23())
 
-# Every location is tried, but a baseline is only fitted where the matching
-# UDE run exists on disk (see the skip at the top of the location loop).
 const BASELINE_LOCATIONS = sort(collect(keys(POPULATION)))
-
-# Starting point for the noisy (negative binomial) fits: the lowest-NLL point
-# on a log-spaced (beta0, phi) grid. Grid ranges are wide on purpose — the
-# fitted phi absorbs the constant-beta model's misfit as well as the
-# observation noise, so it can sit well above the true noise level.
-const GRID_BETA0 = exp.(range(log(0.01), log(3.0); length=40))
-const GRID_PHI   = exp.(range(log(1e-3), log(1e2); length=21))
 
 # Diagnostic plots are secondary: if one fails to render (e.g. a GR layout error), print a
 # warning and carry on, so the fit is still saved (results.jld2 is written after the plots)
@@ -63,21 +40,6 @@ function safe_savefig(p, path)
     catch e
         println("WARNING: plot not saved ($(basename(path))): ", first(sprint(showerror, e), 200))
     end
-end
-
-function grid_start_negbin(predict_log, training_data, u0, noise)
-    tpts = eachindex(training_data)
-    best_l, best_p = Inf, nothing
-    for b in GRID_BETA0, phi in GRID_PHI
-        p = ComponentArray(log_beta0 = log(b), log_phi = log(phi))
-        l = loss_ude(p, predict_log, training_data, u0, tpts, noise)
-        if isfinite(l) && l < best_l
-            best_l, best_p = l, p
-        end
-    end
-    isnothing(best_p) && error("No finite NLL anywhere on the (beta0, phi) start grid")
-    println("Grid start: beta0 = $(exp(best_p.log_beta0)), phi = $(exp(best_p.log_phi)), NLL = $(best_l)")
-    return best_p
 end
 
 sweep_combos = vcat(
@@ -115,13 +77,11 @@ for (train_length, noise) in sweep_combos
 
 
     for location in BASELINE_LOCATIONS, beta_function = [beta_exp, beta_mixed, beta_rational]
-        # Baseline is arm-independent, so it's only gated on the shared
-        # ground-truth data existing (not on any one arm's UDE run) — see
-        # BASELINE_SOLVER above.
+
         isfile(datadir("exp_pro", "synthetic_data", "synthetic_trajectories_HQ_$(beta_function)", "synthetic_$(location)", "noise=$(noise).jld2")) || continue
 
         model_name = "baseline_single"
-        # Production name: fixed settings (optimiser iterations, solver) are not in the folder name
+
         sim_name = "baseline_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)"
         println("Running simulation for location: $(location), beta=$(beta_function), train_length=$(train_length), noise=$(noise)")
 
@@ -164,34 +124,17 @@ for (train_length, noise) in sweep_combos
         prob = ODEProblem(make_seird_baseline(sigma, gamma, delta), u0, tspan, p_init)
         predict_ude = make_predict_ude(prob, train_length, BASELINE_SOLVER, states=3)
 
-        if noise == 0
-            # NMSE loss, beta0 only (unchanged from the original baseline)
-            beta0_hat, train_losses, elapsed = train_baseline_single_dataset(p_init, predict_ude, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
-        else
-            # Negative binomial NLL with r = 1/phi^2: phi is estimated jointly
-            # with beta0, as in the UDE — the true noise level is never given
-            # to either model. Both are fitted on the log scale: with beta0
-            # unconstrained, LBFGS steps into beta0 < 0, where the ODE output
-            # is meaningless and the NLL flattens out as phi -> infinity, so
-            # the fit ran off to beta0 ~ -5, phi ~ 1e10. Even on the log scale
-            # there is a near-flat region at beta0 -> 0, phi -> infinity (no
-            # epidemic, all of the data put down to noise) where the optimiser
-            # stalls with a worse NLL than the real optimum, so the start is the
-            # best point on a coarse (beta0, phi) grid rather than a fixed guess.
-            predict_log = (p, u) -> predict_ude(ComponentArray(beta0 = exp(p.log_beta0)), u)
-            p_init_log  = grid_start_negbin(predict_log, training_data, u0, noise)
-            p_log_hat, train_losses, elapsed = train_baseline_single_dataset(p_init_log, predict_log, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
-            # Back to (beta0, log_phi) for the uncertainty, forecast and saved results
-            beta0_hat = ComponentArray(beta0 = exp(p_log_hat.log_beta0), log_phi = p_log_hat.log_phi)
-        end
+
+        # NMSE loss
+        beta0_hat, train_losses, elapsed = train_baseline_single_dataset(p_init, predict_ude, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
+
 
         #========================================================
         UNCERTAINTY ON beta0 (Laplace / delta-method approximation)
         =========================================================#
 
-        uncertainty = beta0_uncertainty(beta0_hat, predict_ude, training_data, u0, noise)
-        phi_hat = noise == 0 ? missing : exp(beta0_hat.log_phi)
-        println("beta0_hat = $(uncertainty.beta0_hat), 95% CI = [$(uncertainty.ci_lower), $(uncertainty.ci_upper)], phi_hat = $(phi_hat) (true noise = $(noise))")
+        uncertainty = beta0_uncertainty(beta0_hat, predict_ude, training_data, u0)
+        println("beta0_hat = $(uncertainty.beta0_hat), 95% CI = [$(uncertainty.ci_lower), $(uncertainty.ci_upper)]")
 
         #========================================================
         SET UP OUTPUT DIRECTORIES
@@ -316,7 +259,6 @@ for (train_length, noise) in sweep_combos
         JLD2.save(joinpath(data_dir, "results.jld2"),
             "beta0_hat", beta0_hat.beta0, "se_beta0", uncertainty.se_beta0,
             "ci_lower", uncertainty.ci_lower, "ci_upper", uncertainty.ci_upper,
-            "phi_init", noise == 0 ? missing : exp(p_init_log.log_phi), "phi_hat", phi_hat,
             "train_losses", train_losses,
             "prediction", Array(long_term_pred), "beta_prediction", beta_traj, "days", days, "noise", noise,
             "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_beta", loss_beta,"loss_I_grid", loss_I_grid, "loss_I_train", loss_I_train,
