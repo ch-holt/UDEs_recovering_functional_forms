@@ -202,7 +202,6 @@ $$
   - We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division. 
   - For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.
   - Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting $c_0$ values ranged between 1.76 and 10.65 but full details are in the SI.
-
   - Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.
 
 - Figure 1 (planned): "Synthetic data. (A) β(I/N) for the three forms in each location. (B) Infection trajectories for all 51 locations, coloured by peak day. (C) Contact trajectories c(t) for the same locations. (D) Example noisy trajectories at four noise levels."
@@ -214,14 +213,14 @@ $$
   - The variance is $I(t) + φ²·I(t)²$.
   - We test different noise levels: $φ ∈ {0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4}$. 
   - $φ = 0$ is the noise-free trajectory.
-  - [TODO: regenerate and rerun noise experiments because the seed was set inside the negbin function]
+  - Noise is drawn with a separate random number generator for each location and functional form, this means realisations are independent across locations and functional forms.
   - [TODO: check reproducibility with the seed and maybe use a specific random generator throughout]
 
 - **We added lognormal/gamma observation noise to the contact trajectory.**
   - [DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]
 
 - **We reduced the training data in two ways: sparser sampling and a shorter training window.**
-  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 3, 5, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections?]
+  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 3, 5, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections? also this is just subsampling prevalence and not 'weekly aggregated incidence reporting' which could arguably mbe more interesting]
   - *Truncation*: we kept daily observations on days $1, \dots, T$ only, with $T ∈ \{7, 14, 21, \dots, 200\}$ (19 training lengths), so the model sees only the start of the epidemic.
   - Sparse datasets are used for the recovery task, and truncated datasets for the prediction task (see Recovery and prediction tasks).
   - [DECISION: Sparse and truncated together (e.g. weekly data with $T = 28$–$84$) as a realistic prediction setting?]
@@ -338,9 +337,9 @@ $$
   - We also discarded initialisations whose 3-year forecast exceeded the population.
   - The thresholds were chosen heuristically as follows [CHECK: do I include reglarisation here?]:
     - Main UDE model - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$
-    - Main UDE model - noisy infection data: $L_{NB}^{I_{\text{val}}}(\theta) < 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})$ of the best initialisation
+    - Main UDE model - noisy infection data: $L_{NB}^{I_\text{val}}(\theta) - L_{NB}^{I_\text{val}}(\theta_\text{best}) < 10$ of the best initialisation
     - Behavioural UDE models - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$ and $L_{MSE}^{c_{\text{val}}}(\theta) < 10^{-3}$
-    - Behavioural UDE models - noise infection and contact data: $L_{NB}^{I_{\text{val}}}(\theta) < 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})$ of the best initialisation and $L_{LN/G}^{c_{\text{val}}}(\theta) < 10 \cdot L_{LN/G}^{c_{\text{val}}}(\theta_\text{best})$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
+    - Behavioural UDE models - noisy infection data: $\left(L_{NB}^{I_{\text{val}}} + L_{G/LN}^{c_{\text{val}}}\right)(\theta) - \left(L_{NB}^{I_{\text{val}}} + L_{G/LN}^{c_{\text{val}}}\right)(\theta_\text{best}) < 10$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
   - [DECISION: this rule was chosen heuristically and I thought about this and other options a bit but not very formally. Should this be included in the SI or the discussion as a direction for future work?]
   - The retained ensemble gives the UDE's predictive distribution, so its uncertainty reflects optimisation rather than statistical uncertainty. [DECISION: do we want to think about uncertainty more -> or add in the discussion as a direction for future work?]
 :::
@@ -370,8 +369,8 @@ $$
 ::: {.callout-note title="Plan"}
 - **We compared every model with two baselines: an SEIRD model with a single constant β₀, and an SEIRD model with a transmission rate that follows a random walk.**
   - [DECISION: do we need this baseline if we have the RW?] In the constant β₀ case, the baseline is constructed by fitting an SEIRD model with the same epidemiological parameters and initial conditions as the UDE, estimating the single constant scalar transmission-rate with the same two-stage optimiser.
-  - [TODO: at the moment in the noisy case phi is also fitted -> remove this]
-  - We evaluate uncertainty using a Laplace/delta-method approximation at the fitted optimum: the standard nonlinear least-squares delta method for noise-free data, and the inverse Hessian of the negative binomial log-likelihood for noisy data.
+  - The baseline is fitted with the scaled MSE loss at every noise level, so no dispersion parameter is estimated. We evaluate uncertainty with the nonlinear least-squares delta method at the fitted optimum, for both noise-free and noisy data.
+  - For the noisy data in the UDE model, we use the negative-binomial negative log-likelihood, but we run the experiment conintuing to use the scaled NMSE and results are in the SI.
   - To compare against the UDE ensemble, we draw $N_\text{draws}$ samples from a normal distribution with mean equal to the optimised scalar $\hat{\beta}_0$ and standard deviation equal to the estimated standard error, where $N_\text{draws}$ is equal to the number of seeds retained after multistart for the UDE [THOUGHTS: will N alway equal 100 with this 'rejection' sampling method I'm going to try?].
   - This baseline allows us to see whether the UDE model is able to recover time-varying properties.
   - [TODO: In the random walk baseline, we replace $\beta$ in the ODE system with a random walk. We then fit the model using NUTS from Turing.jl and make daily predictions.]
