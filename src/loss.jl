@@ -31,9 +31,9 @@ LOSS FUNCTION FOR SINGLE DATASET
 ==============================================================#
 
 # Loss function for infection observations
-function loss_infections(p_all, pred_I, data, tpts, noise)
-    # If no noise use NMSE, if noise use negbin NLL
-    noise == 0 ? loss_nmse(pred_I[tpts], data[tpts]) :
+function loss_infections(p_all, pred_I, data, tpts, noise; model=:ude)
+    # If no noise or baseline use NMSE, if noise and not baseline use negbin NLL
+    (model == :baseline || noise == 0) ? loss_nmse(pred_I[tpts], data[tpts]) :
                 # limit log_phi before exp so r <= exp(230) ~ 1e100 (see loss_negbin_stable) and the gradient is 0, not NaN, beyond it
                  loss_negbin_stable(pred_I[tpts], data[tpts], exp(-2 * max(p_all.log_phi, -115.0)))
 end
@@ -43,10 +43,10 @@ end
 # norm=true divides by the range (max - min) of the contact data, norm=false uses the raw squared error
 loss_contacts(pred_c, data, tpts; norm=true) = loss_nmse(pred_c[tpts], data[tpts], norm=norm)
 
-function loss_ude(p_all, predict_ude, data, u0, tpts, noise)
+function loss_ude(p_all, predict_ude, data, u0, tpts, noise; model=:ude)
     pred = predict_ude(p_all, u0)
     isnothing(pred) && (println("ODE solve failed"); return Inf)
-    return loss_infections(p_all, pred, data, tpts, noise)
+    return loss_infections(p_all, pred, data, tpts, noise; model=model)
 end
 
 function loss_ude_behaviour(p_all, predict_ude, data_I, data_c, u0, tpts, noise; c_loss_norm=true)
