@@ -1,25 +1,29 @@
 ---
-title: "Title to be chosen"
-# Candidate titles:
-# 1. Learning an unknown behavioural response to epidemics with universal differential equations: a simulation study
-# 2. Can universal differential equations and symbolic regression recover how behaviour changes transmission?
-# 3. When can a hybrid mechanistic-machine learning model learn the behavioural response to an epidemic?
+title: "Recovering behavioural responses to epidemics using universal differential equations: a synthetic data experiment"
+
 author:
   - name: Charlotte Holt
     affiliations:
       - ref: lshtm
-  # - name: TBC (Nina?)
+  - name: Sebastian Funk
+    affiliations:
+      - ref: lshtm
   - name: Daniela De Angelis
     affiliations:
-      - ref: ukhsa
-  - name: Sebastian Funk
+      - ref: cambridge
+  - name: Nina Schmid
+    affiliations:
+      - ref: bonn
+  - name: Sam Abbott
     affiliations:
       - ref: lshtm
 affiliations:
   - id: lshtm
     name: London School of Hygiene & Tropical Medicine
-  - id: ukhsa
-    name: UK Health Security Agency
+  - id: cambridge
+    name: University of Cambridge
+  - id: bonn
+    name: University of Bonn
 date: today
 format:
   html:
@@ -32,17 +36,17 @@ bibliography: reference.bib
 
 <!--
 FIRST DRAFT OUTLINE (2026-11-23), written for sharing with collaborators before any prose.
-Following the epiforecasts group manual: one top-level bullet = one paragraph,
-written as the statement that paragraph will make, with 2–3 supporting points underneath.
+
 
 Markers:
   [TO DO]     result or analysis still pending
   [DECISION]  scope or method choice not yet made (to discuss with Seb / Dani / Nina)
   [CHECK]     number or claim to verify before it goes in the paper
+  [THOUGHT]   idea or reflection that may or may not go in the paper
 
 All numbers below come from the upgrading report (Sept 2026) or from TEST runs
-(data/exp_pro/sims/test/..., Sept–Nov 2026). They must be replaced by numbers
-from the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
+(data/exp_pro/sims/test/..., Sept–Nov 2026). 
+I'll update them as I run the full experiments
 Citation keys are placeholders; reference.bib does not exist yet.
 -->
 
