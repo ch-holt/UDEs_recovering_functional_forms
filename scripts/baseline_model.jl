@@ -26,7 +26,7 @@ DEFINE HYPERPARAMETERS
 
 const NOISE_LEVELS  = [0.0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4]
 const TRAIN_LENGTHS = [7, 14, 21, 28, 35, 42, 49, 56, 60, 63, 70, 77, 84, 91, 100, 125, 150, 175, 200, 365]
-
+const K_VALUES = [2, 4, 7, 14]
 # Solver to match the UDE
 const BASELINE_SOLVER = AutoTsit5(Rosenbrock23())
 
@@ -43,11 +43,13 @@ function safe_savefig(p, path)
 end
 
 sweep_combos = vcat(
-    [(train_length=365, noise=n) for n in NOISE_LEVELS],
-    [(train_length=tl, noise=0.0) for tl in TRAIN_LENGTHS if tl != 365],
+    [(train_length=365, noise=n, k=1) for n in NOISE_LEVELS],
+    [(train_length=tl, noise=0.0, k=1) for tl in TRAIN_LENGTHS if tl != 365],
+    [(train_length=365, noise=0.0, k=k) for k in K_VALUES],
 )
 
-for (train_length, noise) in sweep_combos
+for (train_length, noise, k) in sweep_combos
+
     # Define the timespan for the ODE solver
     tspan = [1, train_length]
 
@@ -82,7 +84,7 @@ for (train_length, noise) in sweep_combos
 
         model_name = "baseline_single"
 
-        sim_name = "baseline_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)"
+        sim_name = "baseline_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)$(k == 1 ? "" : "_k=$(k)")"
         println("Running simulation for location: $(location), beta=$(beta_function), train_length=$(train_length), noise=$(noise)")
 
         loc_foldername = "synthetic_$(location)"
@@ -126,14 +128,14 @@ for (train_length, noise) in sweep_combos
 
 
         # NMSE loss
-        beta0_hat, train_losses, elapsed = train_baseline_single_dataset(p_init, predict_ude, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
-
+        beta0_hat, train_losses, elapsed = train_baseline_single_dataset(p_init, predict_ude, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate, tpts=1:k:train_length)
+        
 
         #========================================================
         UNCERTAINTY ON beta0 (Laplace / delta-method approximation)
         =========================================================#
 
-        uncertainty = beta0_uncertainty(beta0_hat, predict_ude, training_data, u0)
+        uncertainty = beta0_uncertainty(beta0_hat, predict_ude, training_data, u0; tpts=1:k:train_length)
         println("beta0_hat = $(uncertainty.beta0_hat), 95% CI = [$(uncertainty.ci_lower), $(uncertainty.ci_upper)]")
 
         #========================================================
