@@ -60,9 +60,9 @@ function run_model(sim_name, beta_function, location, data, true_data, train_len
             (error = sprint(showerror, e),)   
         end
     
-    p_trained, train_losses_final, val_losses_final, solver_diags, lbfgs_info = train_ude_single_dataset(p_init, loss_fn, 
-    length(training_data); maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate, 
-    diag_fn=diag_fn)
+    p_trained, train_losses_final, val_losses_final, solver_diags, lbfgs_info = train_ude_single_dataset(p_init, loss_fn,
+        length(training_data); k=k, split=split_type, maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate,
+        diag_fn=diag_fn)
 
     # Recover the jointly estimated noise level (only estimated when noise>0)
     phi_hat = noise == 0 ? missing : exp(p_trained.log_phi)
@@ -114,7 +114,7 @@ function run_model(sim_name, beta_function, location, data, true_data, train_len
     mkpath(datadir("exp_pro","sims", model_name, sim_name, loc_foldername, foldername))
 	JLD2.save(datadir("exp_pro","sims", model_name, sim_name, loc_foldername, foldername, "results.jld2"),
 		"location", location, "population", population, "p", p_trained, "train_losses", train_losses_final, "val_losses", val_losses_final, "prediction", Array(long_term_pred), "beta_prediction", beta_traj,
-		"days", days, "seed", seed, "noise", noise, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_beta", loss_beta, "loss_I_grid", loss_I_grid,
+		"days", days, "seed", seed, "noise", noise, "k", k, "split", split_type, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_beta", loss_beta, "loss_I_grid", loss_I_grid,
         "loss_I_train", loss_I_train, "y_hat", y_hat, "y_hat_train", y_hat_train,
         "phi_init", phi_init, "phi_hat", phi_hat,
         "elapsed_seconds", elapsed, "solver_diags", solver_diags, "lbfgs_info", lbfgs_info)
@@ -147,11 +147,15 @@ const n_seeds = parse(Int, get(ARGS, 5, "100"))
 const sim_suffix = get(ARGS, 6, "")
 # Optional setting to save solver diagnostics
 const solver_diag = parse(Bool, get(ARGS, 7, "false"))
-# Optional only run certain seeds (for testing) - default 1:n_seeds
-const seeds = length(ARGS) >= 8 ? parse.(Int, split(ARGS[8], ",")) : (1:n_seeds)
+# Optional only run certain seeds (for testing) - "all" or omitted gives 1:n_seeds
+const seeds = (length(ARGS) >= 8 && ARGS[8] != "all") ? parse.(Int, split(ARGS[8], ",")) : (1:n_seeds)
+# Keep every k-th day from day 1 (sparse experiments) - default 1 (daily)
+const k = parse(Int, get(ARGS, 9, "1"))
+# Train/validation split: recovery or prediction
+const split_type = get(ARGS, 10, "recovery")
 
 # print settings
-println("Settings: beta=$(beta_function), noise=$(noise), train_length=$(train_length)")
+println("Settings: beta=$(beta_function), noise=$(noise), train_length=$(train_length), k=$(k), split_type=$(split_type)")
 
 # Define the timespan for the ODE solver
 tspan = [1, train_length]
@@ -189,7 +193,7 @@ maxiters_lbfgs = 2000
 const r = noise == 0 ? Inf : 1 / noise^2
 
 model_name = "ude_single"
-sim_name = "UDE_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)$(sim_suffix)"
+sim_name = "UDE_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)$(k == 1 ? "" : "_k=$(k)")$(split_type == "prediction" ? "_split=end" : "")$(sim_suffix)"
 
 if !isdir(datadir("exp_pro","sims", model_name, sim_name))
     mkpath(datadir("exp_pro","sims", model_name, sim_name))
