@@ -2,16 +2,12 @@
 FUNCTION TO TRAIN BASELINE MODEL ON SINGLE DATASET
 =========================================================#
 
-function train_baseline_single_dataset(p, predict_ude, training_data, u0, noise; maxiters_adam, maxiters_lbfgs, adam_learning_rate)
+function train_baseline_single_dataset(p, predict_ude, training_data, u0, noise; maxiters_adam, maxiters_lbfgs, adam_learning_rate, tpts=eachindex(training_data))
 
     t_start = time()
 
     # Set up optimisation (first Adam then LBFGS)
     optimised_state = Optimisers.setup(Optimisers.Adam(adam_learning_rate), p)
-
-    # Fit to every observed time point - no held-out split, since a single scalar
-    # parameter has no meaningful overfitting risk to guard against.
-    tpts = eachindex(training_data)
 
     train_losses = Float64[]
 
@@ -82,9 +78,7 @@ FUNCTION TO ESTIMATE UNCERTAINTY ON THE FITTED beta0
 VIA A LAPLACE / DELTA-METHOD APPROXIMATION AT THE OPTIMUM
 =========================================================#
 
-function beta0_uncertainty(best_p, predict_ude, training_data, u0)
-
-    tpts = eachindex(training_data)
+function beta0_uncertainty(best_p, predict_ude, training_data, u0; tpts=eachindex(training_data))
 
     # loss_ude is NMSE for baseline - use standard nonlinear least squares
     # (delta-method) formula
@@ -105,15 +99,23 @@ FUNCTION TO TRAIN UDE MODEL ON SINGLE DATASET
 =========================================================#
 
 # Pass the regularisation function in, so when we have two NNs we can regularise both weights
-function train_ude_single_dataset(p, loss_fn, n_obs; maxiters_adam, maxiters_lbfgs, adam_learning_rate, reg_fn = theta -> regularisation(theta.nn_params), diag_fn=nothing)
+function train_ude_single_dataset(p, loss_fn, n_obs; k=1, split="recovery", maxiters_adam, maxiters_lbfgs, adam_learning_rate, reg_fn = theta -> regularisation(theta.nn_params), diag_fn=nothing)
 
     # Set up optimisation (first Adam then LBFGS)
     optimised_state = Optimisers.setup(Optimisers.Adam(adam_learning_rate), p)
 
-    # Random split
-
-    val_tpts = 5:5:n_obs
-    train_tpts = setdiff(1:n_obs, val_tpts)
+    # Do a random split for recovery tasks and a 20% temporal hold out for prediction tasks (max 28 days)
+    # Allow sparse datasets to be used here by defining the observed datapoints
+    obs_tpts = collect(1:k:n_obs)
+    if split == "prediction"
+        n_val = max(1, min(28, round(Int, 0.2 * length(obs_tpts))))
+        val_tpts = obs_tpts[end-n_val+1:end]
+    elseif split == "recovery"
+        val_tpts = obs_tpts[5:5:end]
+    else
+        error("Unknown split: $split")
+    end
+    train_tpts = setdiff(obs_tpts, val_tpts)
 
     # Create 1D vector to track losses during training
     train_losses = Float64[]

@@ -47,7 +47,7 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
     loss_fn = (θ, tpts) -> loss_ude_behaviour(θ, predict_ude, training_data_I, training_data_c, u0, tpts, noise; c_loss_norm=c_loss_norm)
 
     # Make sure to start with a stable parameterisation
-    l_init = loss_fn(p_init, 1:train_length)
+    l_init = loss_fn(p_init, 1:k:train_length)
     # cap the number of times we can reinitialise
     n_reinit = 0
     while l_init > 1e4 && n_reinit < 100
@@ -63,10 +63,10 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
         # Combine all parameters into a single object for optimisation
         p_init = noise == 0 ? ComponentArray(beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact))) :
                               ComponentArray(beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact)), log_phi = log(phi_init))
-        l_init = loss_fn(p_init, 1:train_length)
+        l_init = loss_fn(p_init, 1:k:train_length)
     end
     println(n_reinit)
-    p_trained, train_losses_final, val_losses_final = train_ude_single_dataset(p_init, loss_fn, length(training_data_I); maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate, reg_fn = theta -> regularisation(theta.beta_params)+regularisation(theta.contact_params))
+    p_trained, train_losses_final, val_losses_final = train_ude_single_dataset(p_init, loss_fn, length(training_data_I); k=k, split=split_type, maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate, reg_fn = theta -> regularisation(theta.beta_params)+regularisation(theta.contact_params))
 
     # Recover the jointly estimated noise level (only estimated when noise>0)
     phi_hat = noise == 0 ? missing : exp(p_trained.log_phi)
@@ -126,7 +126,7 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
     mkpath(datadir("exp_pro","sims", model_name, sim_name, loc_foldername, foldername))
 	JLD2.save(datadir("exp_pro","sims", model_name, sim_name, loc_foldername, foldername, "results.jld2"),
 		"location", location, "population", population, "p", p_trained, "train_losses", train_losses_final, "val_losses", val_losses_final, "prediction", Array(long_term_pred), "beta_prediction", beta_hat,
-		"contact_prediction", c_hat, "NN_approx", g_traj, "days", days, "seed", seed, "noise", noise, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_contacts", loss_contacts, "loss_beta", loss_beta,
+		"contact_prediction", c_hat, "NN_approx", g_traj, "days", days, "seed", seed, "noise", noise, "k", k, "split", split_type, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_contacts", loss_contacts, "loss_beta", loss_beta,
         "phi_init", phi_init, "phi_hat", phi_hat, "solve_failed", solve_failed, "n_days_solved", n_days_solved,
         "n_reinit", n_reinit, "l_init", l_init, "dI_scale", dI_scale, "c_scale", c_scale, "c_loss_norm", c_loss_norm, "elapsed_seconds", elapsed,
         "rho_true", rho_true, "c0", c0, "c_grid", c_grid, "beta_grid", beta_grid, "beta_grid_true", beta_grid_true,
@@ -162,9 +162,10 @@ const dI_scaling = get(ARGS, 7, "N0")
 const c_scaling = get(ARGS, 8, "c0")
 # Normalise the contact loss by the range (max - min) of the contact data - "true" (default) or "false" (raw squared error)
 const c_loss_norm = parse(Bool, get(ARGS, 9, "true"))
-
+const k = parse(Int, get(ARGS, 10, "1"))
+const split_type = get(ARGS, 11, "recovery")
 # print settings
-println("Settings: contact=$(contact_function), noise=$(noise), train_length=$(train_length), dI_scaling=$(dI_scaling), c_scaling=$(c_scaling), c_loss_norm=$(c_loss_norm)")
+println("Settings: contact=$(contact_function), noise=$(noise), train_length=$(train_length), dI_scaling=$(dI_scaling), c_scaling=$(c_scaling), c_loss_norm=$(c_loss_norm)", ", k=$(k), split_type=$(split_type)")
 
 # Define the timespan for the ODE solver
 tspan = [1, train_length]
@@ -208,7 +209,7 @@ const r = noise == 0 ? Inf : 1 / noise^2
 
 
 model_name = "ude_behaviour_model2"
-sim_name = "UDE_behaviour_model2_contact=$(contact_function)_traindata=$(train_length)_noise=$(noise)_dI=$(dI_scaling)_c=$(c_scaling)_c_loss_$(c_loss_norm ? "norm" : "raw")_reinit"
+sim_name = "UDE_behaviour_model2_contact=$(contact_function)_traindata=$(train_length)_noise=$(noise)_dI=$(dI_scaling)_c=$(c_scaling)_c_loss_$(c_loss_norm ? "norm" : "raw")_reinit$(k == 1 ? "" : "_k=$(k)")$(split_type == "prediction" ? "_split=end" : "")"
 
 if !isdir(datadir("exp_pro","sims", model_name, sim_name))
     mkpath(datadir("exp_pro","sims", model_name, sim_name))

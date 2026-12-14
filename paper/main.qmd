@@ -220,7 +220,7 @@ $$
   - [DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]
 
 - **We reduced the training data in two ways: sparser sampling and a shorter training window.**
-  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 3, 5, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections? also this is just subsampling prevalence and not 'weekly aggregated incidence reporting' which could arguably mbe more interesting]
+  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 4, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections? also this is just subsampling prevalence and not 'weekly aggregated incidence reporting' which could arguably mbe more interesting]
   - *Truncation*: we kept daily observations on days $1, \dots, T$ only, with $T ∈ \{7, 14, 21, \dots, 200\}$ (19 training lengths), so the model sees only the start of the epidemic.
   - Sparse datasets are used for the recovery task, and truncated datasets for the prediction task (see Recovery and prediction tasks).
   - [DECISION: Sparse and truncated together (e.g. weekly data with $T = 28$–$84$) as a realistic prediction setting?]
@@ -402,7 +402,7 @@ $$
 ::: {.callout-note title="Plan"}
 - **Ideal conditions.** All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.
 - **Observation noise.** The same at 10 noise levels (0–0.4), 365 days of training data.
-- **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 3, 5, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
+- **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 4, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
 - **Truncated training window (prediction).** Noise-free daily data on days $1, \dots, T$ for 19 training lengths ($T$ = 7–200), with 1–4 week forecasts from day $T$. Data exposure is expressed as % of the time to peak seen ($100 × T$ / peak day).
 - **Behavioural data.** Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.
 - [DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.
