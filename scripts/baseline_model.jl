@@ -80,9 +80,9 @@ for (train_length, noise) in sweep_combos
 
         isfile(datadir("exp_pro", "synthetic_data", "synthetic_trajectories_HQ_$(beta_function)", "synthetic_$(location)", "noise=$(noise).jld2")) || continue
 
-        model_name = "baseline_single"
+        model_name = "constant_baseline"
 
-        sim_name = "baseline_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)"
+        sim_name = "constant_baseline_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)"
         println("Running simulation for location: $(location), beta=$(beta_function), train_length=$(train_length), noise=$(noise)")
 
         loc_foldername = "synthetic_$(location)"
@@ -126,7 +126,7 @@ for (train_length, noise) in sweep_combos
 
 
         # NMSE loss
-        beta0_hat, train_losses, elapsed = train_baseline_single_dataset(p_init, predict_ude, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
+        beta0_hat, train_losses, elapsed = train_constant_baseline_dataset(p_init, predict_ude, training_data, u0, noise; maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate)
 
 
         #========================================================

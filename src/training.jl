@@ -2,7 +2,7 @@
 FUNCTION TO TRAIN BASELINE MODEL ON SINGLE DATASET
 =========================================================#
 
-function train_baseline_single_dataset(p, predict_ude, training_data, u0, noise; maxiters_adam, maxiters_lbfgs, adam_learning_rate)
+function train_constant_baseline_dataset(p, predict_ude, training_data, u0, noise; maxiters_adam, maxiters_lbfgs, adam_learning_rate)
 
     t_start = time()
 

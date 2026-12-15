@@ -49,7 +49,7 @@ export loss_ude, loss_ude_behaviour, regularisation, loss_nmse, combined_loss_ud
 export beta_exp, beta_rational, beta_mixed, contacts_exp, contacts_rational, contacts_mixed
 export add_neg_bin_noise, extract_best_ude, format_equation_sigfigs, extract_ude, get_seed_folders, seeds_file, MS_SELECTED, find_peak
 export train_ude_single_dataset, train_ude_multiple_datasets
-export train_baseline_single_dataset, beta0_uncertainty
+export train_constant_baseline_dataset, beta0_uncertainty
 export load_trajectories
 export build_sr_inputs, run_symbolic_regression
 export plot_ensemble_summary
