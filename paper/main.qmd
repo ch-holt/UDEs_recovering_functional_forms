@@ -202,22 +202,24 @@ $$
   - We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division. 
   - For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.
   - Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting $c_0$ values ranged between 1.76 and 10.65 but full details are in the SI.
-  - Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.
-
+  
 - Figure 1 (planned): "Synthetic data. (A) β(I/N) for the three forms in each location. (B) Infection trajectories for all 51 locations, coloured by peak day. (C) Contact trajectories c(t) for the same locations. (D) Example noisy trajectories at four noise levels."
 
 
-- **We added negative-binomial observation noise to the infection trajectory.**
-  - We draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion [@lloyd-smithMaximumLikelihoodEstimation2007; @EstimatingTimevaryingReproduction; @daviesEstimatedTransmissibilityImpact2021a]. 
-  - Each observation is drawn independently as $y_t \sim \text{NegBin}(I(t), r)$, where the shape parameter $r=1/\phi^2$. 
-  - The variance is $I(t) + φ²·I(t)²$.
-  - We test different noise levels: $φ ∈ {0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4}$. 
-  - $φ = 0$ is the noise-free trajectory.
+- **We added negative-binomial observation noise to the infection trajectory and gamma observation noise to the contact trajectory, to emulate real-world noisy observation data.**
+  - For the infection data, we draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion [@lloyd-smithMaximumLikelihoodEstimation2007; @EstimatingTimevaryingReproduction; @daviesEstimatedTransmissibilityImpact2021a]. 
+  - Each observation is drawn independently as $y_t \sim \text{NegBin}(I(t), r)$, where the dispersion (size) parameter $r=1/\phi^2$. 
+  - The variance is $I(t) + \phi^2·I(t)²$.
+  - We parameterise by $\phi$ rather than $r$ because $\phi$ is approximately the coefficient of variation ($\text{CV} = \sqrt{1/I(t) + \phi^2} \approx \phi$ for large counts), increases with noise, and is directly comparable to the contact noise level.
+  - We test different noise levels: $\phi \in \{0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4\}$. 
+  - We assume that each person's daily number of contacts follows a negative binomial distribution [@mossongSocialContactsMixing2008; @gimmaChangesSocialContacts2022], so when we take the average daily contact rate we assume this follows a gamma distribution. By the central limit theorem [CITE], for large sample sizes, the average of independent and identically distributed (i.i.d.) random variables converges to a normal distribution, however, when dispersion is high relative to the sample size, a better approximation for i.i.d. negative binomial random variables is a gamma distribution [@shilaneConfidenceIntervalsNegative2010]. In the SI, we also test and compare to a normal noise model for the contact data.
+  - We therefore draw each daily observation independently as $y_t \sim \text{Gamma}(\alpha, \theta)$, with shape $\alpha = 1/\phi_c^2$ and scale $\theta = c(t)\,\phi_c^2$. This gives $\mathbb{E}[y_t] = c(t)$, $\text{Var}(y_t) = \phi_c^2\,c(t)^2$, and a CV of exactly $\phi_c$. 
+  - Infection and contact noise are therefore on the same (CV) scale.
+  - For the contact data, we test different noise levels: $\phi_c \in \{0.05, 0.1, 0.15, 0.2\}$
+  - $\phi = 0$ and $\phi_c=0$ correspond to the noise-free trajectories.
+  - We do not give our UDE model $\phi$ or $\phi_c$, it is estimated jointly as a free parameter with the NN parameters.
   - Noise is drawn with a separate random number generator for each location and functional form, this means realisations are independent across locations and functional forms.
   - [TODO: check reproducibility with the seed and maybe use a specific random generator throughout]
-
-- **We added lognormal/gamma observation noise to the contact trajectory.**
-  - [DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]
 
 - **We reduced the training data in two ways: sparser sampling and a shorter training window.**
   - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 4, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections? also this is just subsampling prevalence and not 'weekly aggregated incidence reporting' which could arguably mbe more interesting]
@@ -280,7 +282,7 @@ $$
       \mathrm{L}^X_{MSE}(\theta)=\frac{1}{T} \sum_{t=1}^T \left(\frac{\hat{x}_t(\theta) - x_t}{x_{\max} - x_{\min}}\right)^2
       $$ {#eq-scaledNMSE_X_loss}
 
-    - *Noisy infection data*: negative-binomial negative log-likelihood (NLL) with $φ$ estimated jointly as $\log φ$ [CITE the phi = 1/sqrt r reference].
+    - *Noisy infection data*: negative-binomial negative log-likelihood (NLL) with $\phi$ estimated jointly as $\log \phi$ [@lloyd-smithMaximumLikelihoodEstimation2007; @epinow2; @stan_prior_choice;].
     - We used a numerically stable form of the negative binomial likelihood (Stirling form for $r ≥ 10$, as in R's `lgammacor` [CITE]), because the naive form made $φ → 0$ spuriously attractive (18-27% of seeds blew up [TODO: check this number / which settings I want to refer to here]) due to rounding errors and the code not being able to store enough digits [TODO: rephrase this].
     - The negative binomial NLL is given by,
       $$
@@ -299,18 +301,32 @@ $$
 
     - The derivation of the Stirling formula and alternative solutions that were explored can be found in the SI.
 
-    - *Noisy contact data*: [DECISION: specify a noise model for contact data] lognormal/gamma NLL
+    - *Noisy contact data*: gamma negative log-likelihood with mean $\hat{c}_t(\theta)$ and coefficient of variation $\phi_c$, estimated jointly as $\log\phi_c$. With shape $a = 1/\phi_c^2$, the NLL is
+
       $$
-      L^X_{LN/G}(\theta) = ...
+      L^C_{G}(\theta) = \sum_{t=1}^{T}\Big[a\Big(\tfrac{c_t}{\hat{c}_t(\theta)} - \log\tfrac{c_t}{\hat{c}_t(\theta)} - 1\Big) + B(a) + \log c_t\Big]
       $$
 
-  - Therefore the the training objective for each of the models is to minimise the following loss functions respectively:
+      where $B(a) = \log\Gamma(a) - a\log a + a$, computed for $a \ge 10$ with the same Stirling form as the negative binomial,
+
+      $$
+      B(a) =
+      \begin{cases}
+      \log\Gamma(a) - a\log a + a, & a < 10 \\[4pt]
+      -\tfrac{1}{2}\log a + \tfrac{1}{2}\log 2\pi + s(a), & a \ge 10
+      \end{cases}
+      $$
+
+      This avoids the same cancellation as in the negative binomial when $\phi_c$ is small ($a$ large).
+
+  - Therefore the training objective for each of the models is to minimise the following loss functions respectively:
     - Main UDE model - no noise: $L = L^I_{MSE} + L_{\text{reg}}$
     - Main UDE model - noisy infection data: $L = L^I_{NB} + L_{\text{reg}}$
     - Behavioural UDE models - no noise: $L = L^I_{MSE} + L^C_{MSE} + L_{\text{reg}}$
-    - Behavioural UDE models - noise infection and contact data: $L = L^I_{NB} + L^C_{LN/G} + L_{\text{reg}}$
+    - Behavioural UDE models - noisy infection and contact data: $L = L^I_{NB} + L^C_{G} + L_{\text{reg}}$ (or $L^C_{N}$ in the SI)
+    - In general, each data stream uses its NLL when it is noisy and the range-normalised MSE when it is noise-free.
 
-  - Key references: [@epinow2; @stan_prior_choice; @schmid2026wastewater].
+  - Key references: [ @schmid2026wastewater].
 
 
 - **Training.**
@@ -339,7 +355,7 @@ $$
     - Main UDE model - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$
     - Main UDE model - noisy infection data: $L_{NB}^{I_\text{val}}(\theta) - L_{NB}^{I_\text{val}}(\theta_\text{best}) < 10$ of the best initialisation
     - Behavioural UDE models - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$ and $L_{MSE}^{c_{\text{val}}}(\theta) < 10^{-3}$
-    - Behavioural UDE models - noisy infection data: $\left(L_{NB}^{I_{\text{val}}} + L_{G/LN}^{c_{\text{val}}}\right)(\theta) - \left(L_{NB}^{I_{\text{val}}} + L_{G/LN}^{c_{\text{val}}}\right)(\theta_\text{best}) < 10$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
+    - Behavioural UDE models - noisy infection and contact data: $\left(L_{NB}^{I_{\text{val}}} + L_{G}^{c_{\text{val}}}\right)(\theta) - \left(L_{NB}^{I_{\text{val}}} + L_{G}^{c_{\text{val}}}\right)(\theta_\text{best}) < 10$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
   - [DECISION: this rule was chosen heuristically and I thought about this and other options a bit but not very formally. Should this be included in the SI or the discussion as a direction for future work?]
   - The retained ensemble gives the UDE's predictive distribution, so its uncertainty reflects optimisation rather than statistical uncertainty. [DECISION: do we want to think about uncertainty more -> or add in the discussion as a direction for future work?]
 :::

@@ -276,7 +276,21 @@ function generate_ground_truth_contacts(contact_functions)
             mkpath(datadir("exp_pro", "synthetic_data","synthetic_contact_trajectories_HQ", "ground_truth_$(contact_name)", "location_$(location)"))
             save(datadir("exp_pro", "synthetic_data","synthetic_contact_trajectories_HQ", "ground_truth_$(contact_name)", "location_$(location)","synthetic_$(contact_name)_$(location)_over_time.jld2"), "contact", generated_contact_over_time, "days", dataset["days"])
             save(datadir("exp_pro", "synthetic_data","synthetic_contact_trajectories_HQ", "ground_truth_$(contact_name)", "location_$(location)","synthetic_$(contact_name)_$(location)_between_0_1.jld2"), "contact", generated_contact_between_0_1, "x_hat", x_hat)
+            
+            # Add noise to the contact trajectory (gamma and normal, same uniforms for both)
+            contact_dir = datadir("exp_pro", "synthetic_data", "synthetic_contact_trajectories_HQ", "ground_truth_$(contact_name)", "location_$(location)")
+            for c_noise in contact_noise_levels
+                seed = hash((location, contact_name, c_noise, "contact_noise"))
+                noisy_gamma,  _ = add_gamma_noise(generated_contact_over_time,  c_noise, Xoshiro(seed))
+                noisy_normal, _ = add_normal_noise(generated_contact_over_time, c_noise, Xoshiro(seed))
 
+                save(joinpath(contact_dir, "synthetic_$(contact_name)_$(location)_over_time_cnoise=$(c_noise)_gamma.jld2"),
+                     "contact", noisy_gamma, "true_contact", generated_contact_over_time,
+                     "days", dataset["days"], "c_noise", c_noise, "c_noise_model", "gamma")
+                save(joinpath(contact_dir, "synthetic_$(contact_name)_$(location)_over_time_cnoise=$(c_noise)_normal.jld2"),
+                     "contact", noisy_normal, "true_contact", generated_contact_over_time,
+                     "days", dataset["days"], "c_noise", c_noise, "c_noise_model", "normal")
+            end
 
             # Plot the generated contact trajectory over time
             plot_dir_over_time = plotsdir("synthetic_data","synthetic_contact_trajectories_HQ", "ground_truth_$(contact_name)", "location_$(location)")
@@ -316,6 +330,8 @@ const sigma = 1/3
 const gamma = 1/10
 
 noise_levels = [0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4]
+contact_noise_levels = [0.05, 0.1, 0.15, 0.2]
+
 const beta_function = [beta_exp, beta_rational, beta_mixed]
 contact_function = [contacts_exp, contacts_rational, contacts_mixed]
 
