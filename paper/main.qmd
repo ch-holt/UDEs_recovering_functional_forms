@@ -327,7 +327,7 @@ $$
     - *Prediction*: [TODO: The last 28 days are held out for validation. Where 28 days of training data are not available, we take the last 20% as validation.]
   - In both cases, we keep the parameters that minimise the training objective on the validation set across both optimiser stages (note that this validation loss includes regularisation).
   - If LBFGS throws an error, we return the best parameters found so far.
-  - Alternative train / validation splits were explored and can be found in the SI
+  - Alternative train / validation splits were explored and can be found in the SI. This includes fitting the full training-length sweep with the recovery split (every 5th day held out) as well as the prediction split, to compare the two.
 
 - **Multistart.**
   - We trained 100 random initialisations per location and functional form.
