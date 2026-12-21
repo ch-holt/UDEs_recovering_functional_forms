@@ -557,15 +557,29 @@ All numbers below are placeholders from the upgrading report or test runs and mu
 
 ::: {.callout-note title="Plan"}
 - S1: Data-generation parameters for every location (R₀, π₀, δ, ζ, N, c₀, ρ, peak day).
+  - ABC-SMC fitting details for R₀, π₀, δ and ζ (Pant pipeline, JHU CSSE mortality).
+  - Derivation of c₀ from EpiStorm-Mix: weighted IQR by US division, uniform sampling per state, resulting range 1.76–10.65.
 - S2: Per-location figures for all forms (infections, β(t), β(I/N)): upgrading Figs 9–20, regenerated from production.
-- S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison), including the training-length sweep fitted with the recovery split (every 5th day held out) vs the prediction split (last 28 days held out).
+  - Pointwise rCRPS against prevalence (upgrading Fig 5).
+  - Recovered vs true peak day and peak size (unless this becomes panel D of Figure 3).
+- S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison).
+  - Last-20% block validation split as a sensitivity analysis for the prediction task.
 - S4: Multistart: retention rules compared, stability with 100 / 500 / 1000 seeds (10 locations), and solver diagnostics of failing seeds.
 - S5: Negative-binomial likelihood variants (unbounded, bounded, BigFloat, Poisson switch, stable): blow-up rates and runtime.
+  - Derivation of the Stirling form of the negative-binomial NLL.
 - S6: Symbolic regression settings sweep (25 settings): rCRPS, complexity, search vs selection failure, best-seed equations.
 - S7: Noise: per-location and per-noise-level figures; estimated φ.
-- S8: Limited data: horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.
+  - Ablation: noisy data fitted with the scaled NMSE instead of the negative-binomial NLL.
+- S8: Truncated training window (prediction): horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.
+  - Paired location-by-location differences between functional forms.
 - S9: [DECISION] Multiple-dataset model, if kept.
 - S10: Behavioural-data model settings (ΔI scaling, contact input scaling, contact loss weighting, re-initialisation, ρ prior, optimiser step size).
+- S11: Training sensitivity analyses.
+  - Choice of λ in the L2 regularisation (if not justified by citation).
+  - Initialisation range for φ.
+  - Initialisation range for ρ (overlaps with the ρ prior in S10).
+  - Redrawing initial values when the initial loss exceeds 10⁴: failed fits cut from 38% to 3%.
+- S12: Sparse observations (recovery): rCRPS against sampling interval $k$ for infections and β, per-location figures.
 :::
 
 ## Funding {.appendix}
