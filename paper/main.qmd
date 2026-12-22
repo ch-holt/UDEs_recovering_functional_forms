@@ -1,25 +1,29 @@
 ---
-title: "Title to be chosen"
-# Candidate titles:
-# 1. Learning an unknown behavioural response to epidemics with universal differential equations: a simulation study
-# 2. Can universal differential equations and symbolic regression recover how behaviour changes transmission?
-# 3. When can a hybrid mechanistic-machine learning model learn the behavioural response to an epidemic?
+title: "Recovering behavioural responses to epidemics using universal differential equations: a synthetic data experiment"
+
 author:
   - name: Charlotte Holt
     affiliations:
       - ref: lshtm
-  # - name: TBC (Nina?)
+  - name: Sebastian Funk
+    affiliations:
+      - ref: lshtm
   - name: Daniela De Angelis
     affiliations:
-      - ref: ukhsa
-  - name: Sebastian Funk
+      - ref: cambridge
+  - name: Nina Schmid
+    affiliations:
+      - ref: bonn
+  - name: Sam Abbott
     affiliations:
       - ref: lshtm
 affiliations:
   - id: lshtm
     name: London School of Hygiene & Tropical Medicine
-  - id: ukhsa
-    name: UK Health Security Agency
+  - id: cambridge
+    name: University of Cambridge
+  - id: bonn
+    name: University of Bonn
 date: today
 format:
   html:
@@ -32,17 +36,17 @@ bibliography: reference.bib
 
 <!--
 FIRST DRAFT OUTLINE (2026-11-23), written for sharing with collaborators before any prose.
-Following the epiforecasts group manual: one top-level bullet = one paragraph,
-written as the statement that paragraph will make, with 2–3 supporting points underneath.
+
 
 Markers:
   [TO DO]     result or analysis still pending
   [DECISION]  scope or method choice not yet made (to discuss with Seb / Dani / Nina)
   [CHECK]     number or claim to verify before it goes in the paper
+  [THOUGHT]   idea or reflection that may or may not go in the paper
 
 All numbers below come from the upgrading report (Sept 2026) or from TEST runs
-(data/exp_pro/sims/test/..., Sept–Nov 2026). They must be replaced by numbers
-from the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
+(data/exp_pro/sims/test/..., Sept–Nov 2026). 
+I'll update them as I run the full experiments
 Citation keys are placeholders; reference.bib does not exist yet.
 -->
 
@@ -198,26 +202,27 @@ $$
   - We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division. 
   - For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.
   - Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting $c_0$ values ranged between 1.76 and 10.65 but full details are in the SI.
-
-  - Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.
-
+  
 - Figure 1 (planned): "Synthetic data. (A) β(I/N) for the three forms in each location. (B) Infection trajectories for all 51 locations, coloured by peak day. (C) Contact trajectories c(t) for the same locations. (D) Example noisy trajectories at four noise levels."
 
 
-- **We added negative-binomial observation noise to the infection trajectory.**
-  - We draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion [@lloyd-smithMaximumLikelihoodEstimation2007; @EstimatingTimevaryingReproduction; @daviesEstimatedTransmissibilityImpact2021a]. 
-  - Each observation is drawn independently as $y_t \sim \text{NegBin}(I(t), r)$, where the shape parameter $r=1/\phi^2$. 
-  - The variance is $I(t) + φ²·I(t)²$.
-  - We test different noise levels: $φ ∈ {0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4}$. 
-  - $φ = 0$ is the noise-free trajectory.
-  - [TODO: regenerate and rerun noise experiments because the seed was set inside the negbin function]
+- **We added negative-binomial observation noise to the infection trajectory and gamma observation noise to the contact trajectory, to emulate real-world noisy observation data.**
+  - For the infection data, we draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion [@lloyd-smithMaximumLikelihoodEstimation2007; @EstimatingTimevaryingReproduction; @daviesEstimatedTransmissibilityImpact2021a]. 
+  - Each observation is drawn independently as $y_t \sim \text{NegBin}(I(t), r)$, where the dispersion (size) parameter $r=1/\phi^2$. 
+  - The variance is $I(t) + \phi^2·I(t)²$.
+  - We parameterise by $\phi$ rather than $r$ because $\phi$ is approximately the coefficient of variation ($\text{CV} = \sqrt{1/I(t) + \phi^2} \approx \phi$ for large counts), increases with noise, and is directly comparable to the contact noise level.
+  - We test different noise levels: $\phi \in \{0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4\}$. 
+  - We assume that each person's daily number of contacts follows a negative binomial distribution [@mossongSocialContactsMixing2008; @gimmaChangesSocialContacts2022], so when we take the average daily contact rate we assume this follows a gamma distribution. By the central limit theorem [CITE], for large sample sizes, the average of independent and identically distributed (i.i.d.) random variables converges to a normal distribution, however, when dispersion is high relative to the sample size, a better approximation for i.i.d. negative binomial random variables is a gamma distribution [@shilaneConfidenceIntervalsNegative2010]. In the SI, we also test and compare to a normal noise model for the contact data.
+  - We therefore draw each daily observation independently as $y_t \sim \text{Gamma}(\alpha, \theta)$, with shape $\alpha = 1/\phi_c^2$ and scale $\theta = c(t)\,\phi_c^2$. This gives $\mathbb{E}[y_t] = c(t)$, $\text{Var}(y_t) = \phi_c^2\,c(t)^2$, and a CV of exactly $\phi_c$. 
+  - Infection and contact noise are therefore on the same (CV) scale.
+  - For the contact data, we test different noise levels: $\phi_c \in \{0.05, 0.1, 0.15, 0.2\}$
+  - $\phi = 0$ and $\phi_c=0$ correspond to the noise-free trajectories.
+  - We do not give our UDE model $\phi$ or $\phi_c$, it is estimated jointly as a free parameter with the NN parameters.
+  - Noise is drawn with a separate random number generator for each location and functional form, this means realisations are independent across locations and functional forms.
   - [TODO: check reproducibility with the seed and maybe use a specific random generator throughout]
 
-- **We added lognormal/gamma observation noise to the contact trajectory.**
-  - [DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]
-
 - **We reduced the training data in two ways: sparser sampling and a shorter training window.**
-  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 3, 5, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections?]
+  - *Sparse sampling*: we kept every $k$-th day of the trajectories, $k ∈ \{1, 2, 4, 7, 14\}$, so the data still cover the whole epidemic but with fewer observations. $k = 7$ corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections? also this is just subsampling prevalence and not 'weekly aggregated incidence reporting' which could arguably mbe more interesting]
   - *Truncation*: we kept daily observations on days $1, \dots, T$ only, with $T ∈ \{7, 14, 21, \dots, 200\}$ (19 training lengths), so the model sees only the start of the epidemic.
   - Sparse datasets are used for the recovery task, and truncated datasets for the prediction task (see Recovery and prediction tasks).
   - [DECISION: Sparse and truncated together (e.g. weekly data with $T = 28$–$84$) as a realistic prediction setting?]
@@ -277,7 +282,7 @@ $$
       \mathrm{L}^X_{MSE}(\theta)=\frac{1}{T} \sum_{t=1}^T \left(\frac{\hat{x}_t(\theta) - x_t}{x_{\max} - x_{\min}}\right)^2
       $$ {#eq-scaledNMSE_X_loss}
 
-    - *Noisy infection data*: negative-binomial negative log-likelihood (NLL) with $φ$ estimated jointly as $\log φ$ [CITE the phi = 1/sqrt r reference].
+    - *Noisy infection data*: negative-binomial negative log-likelihood (NLL) with $\phi$ estimated jointly as $\log \phi$ [@lloyd-smithMaximumLikelihoodEstimation2007; @epinow2; @stan_prior_choice;].
     - We used a numerically stable form of the negative binomial likelihood (Stirling form for $r ≥ 10$, as in R's `lgammacor` [CITE]), because the naive form made $φ → 0$ spuriously attractive (18-27% of seeds blew up [TODO: check this number / which settings I want to refer to here]) due to rounding errors and the code not being able to store enough digits [TODO: rephrase this].
     - The negative binomial NLL is given by,
       $$
@@ -296,18 +301,32 @@ $$
 
     - The derivation of the Stirling formula and alternative solutions that were explored can be found in the SI.
 
-    - *Noisy contact data*: [DECISION: specify a noise model for contact data] lognormal/gamma NLL
+    - *Noisy contact data*: gamma negative log-likelihood with mean $\hat{c}_t(\theta)$ and coefficient of variation $\phi_c$, estimated jointly as $\log\phi_c$. With shape $a = 1/\phi_c^2$, the NLL is
+
       $$
-      L^X_{LN/G}(\theta) = ...
+      L^C_{G}(\theta) = \sum_{t=1}^{T}\Big[a\Big(\tfrac{c_t}{\hat{c}_t(\theta)} - \log\tfrac{c_t}{\hat{c}_t(\theta)} - 1\Big) + B(a) + \log c_t\Big]
       $$
 
-  - Therefore the the training objective for each of the models is to minimise the following loss functions respectively:
+      where $B(a) = \log\Gamma(a) - a\log a + a$, computed for $a \ge 10$ with the same Stirling form as the negative binomial,
+
+      $$
+      B(a) =
+      \begin{cases}
+      \log\Gamma(a) - a\log a + a, & a < 10 \\[4pt]
+      -\tfrac{1}{2}\log a + \tfrac{1}{2}\log 2\pi + s(a), & a \ge 10
+      \end{cases}
+      $$
+
+      This avoids the same cancellation as in the negative binomial when $\phi_c$ is small ($a$ large).
+
+  - Therefore the training objective for each of the models is to minimise the following loss functions respectively:
     - Main UDE model - no noise: $L = L^I_{MSE} + L_{\text{reg}}$
     - Main UDE model - noisy infection data: $L = L^I_{NB} + L_{\text{reg}}$
     - Behavioural UDE models - no noise: $L = L^I_{MSE} + L^C_{MSE} + L_{\text{reg}}$
-    - Behavioural UDE models - noise infection and contact data: $L = L^I_{NB} + L^C_{LN/G} + L_{\text{reg}}$
+    - Behavioural UDE models - noisy infection and contact data: $L = L^I_{NB} + L^C_{G} + L_{\text{reg}}$ (or $L^C_{N}$ in the SI)
+    - In general, each data stream uses its NLL when it is noisy and the range-normalised MSE when it is noise-free.
 
-  - Key references: [@epinow2; @stan_prior_choice; @schmid2026wastewater].
+  - Key references: [ @schmid2026wastewater].
 
 
 - **Training.**
@@ -324,7 +343,7 @@ $$
     - *Prediction*: [TODO: The last 28 days are held out for validation. Where 28 days of training data are not available, we take the last 20% as validation.]
   - In both cases, we keep the parameters that minimise the training objective on the validation set across both optimiser stages (note that this validation loss includes regularisation).
   - If LBFGS throws an error, we return the best parameters found so far.
-  - Alternative train / validation splits were explored and can be found in the SI
+  - Alternative train / validation splits were explored and can be found in the SI. This includes fitting the full training-length sweep with the recovery split (every 5th day held out) as well as the prediction split, to compare the two.
 
 - **Multistart.**
   - We trained 100 random initialisations per location and functional form.
@@ -334,9 +353,9 @@ $$
   - We also discarded initialisations whose 3-year forecast exceeded the population.
   - The thresholds were chosen heuristically as follows [CHECK: do I include reglarisation here?]:
     - Main UDE model - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$
-    - Main UDE model - noisy infection data: $L_{NB}^{I_{\text{val}}}(\theta) < 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})$ of the best initialisation
+    - Main UDE model - noisy infection data: $L_{NB}^{I_\text{val}}(\theta) - L_{NB}^{I_\text{val}}(\theta_\text{best}) < 10$ of the best initialisation
     - Behavioural UDE models - no noise: $L_{MSE}^{I_{\text{val}}}(\theta) < 10^{-3}$ and $L_{MSE}^{c_{\text{val}}}(\theta) < 10^{-3}$
-    - Behavioural UDE models - noise infection and contact data: $L_{NB}^{I_{\text{val}}}(\theta) < 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})$ of the best initialisation and $L_{LN/G}^{c_{\text{val}}}(\theta) < 10 \cdot L_{LN/G}^{c_{\text{val}}}(\theta_\text{best})$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
+    - Behavioural UDE models - noisy infection and contact data: $\left(L_{NB}^{I_{\text{val}}} + L_{G}^{c_{\text{val}}}\right)(\theta) - \left(L_{NB}^{I_{\text{val}}} + L_{G}^{c_{\text{val}}}\right)(\theta_\text{best}) < 10$ of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]
   - [DECISION: this rule was chosen heuristically and I thought about this and other options a bit but not very formally. Should this be included in the SI or the discussion as a direction for future work?]
   - The retained ensemble gives the UDE's predictive distribution, so its uncertainty reflects optimisation rather than statistical uncertainty. [DECISION: do we want to think about uncertainty more -> or add in the discussion as a direction for future work?]
 :::
@@ -366,8 +385,8 @@ $$
 ::: {.callout-note title="Plan"}
 - **We compared every model with two baselines: an SEIRD model with a single constant β₀, and an SEIRD model with a transmission rate that follows a random walk.**
   - [DECISION: do we need this baseline if we have the RW?] In the constant β₀ case, the baseline is constructed by fitting an SEIRD model with the same epidemiological parameters and initial conditions as the UDE, estimating the single constant scalar transmission-rate with the same two-stage optimiser.
-  - [TODO: at the moment in the noisy case phi is also fitted -> remove this]
-  - We evaluate uncertainty using a Laplace/delta-method approximation at the fitted optimum: the standard nonlinear least-squares delta method for noise-free data, and the inverse Hessian of the negative binomial log-likelihood for noisy data.
+  - The baseline is fitted with the scaled MSE loss at every noise level, so no dispersion parameter is estimated. We evaluate uncertainty with the nonlinear least-squares delta method at the fitted optimum, for both noise-free and noisy data.
+  - For the noisy data in the UDE model, we use the negative-binomial negative log-likelihood, but we run the experiment conintuing to use the scaled NMSE and results are in the SI.
   - To compare against the UDE ensemble, we draw $N_\text{draws}$ samples from a normal distribution with mean equal to the optimised scalar $\hat{\beta}_0$ and standard deviation equal to the estimated standard error, where $N_\text{draws}$ is equal to the number of seeds retained after multistart for the UDE [THOUGHTS: will N alway equal 100 with this 'rejection' sampling method I'm going to try?].
   - This baseline allows us to see whether the UDE model is able to recover time-varying properties.
   - [TODO: In the random walk baseline, we replace $\beta$ in the ODE system with a random walk. We then fit the model using NUTS from Turing.jl and make daily predictions.]
@@ -399,7 +418,7 @@ $$
 ::: {.callout-note title="Plan"}
 - **Ideal conditions.** All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.
 - **Observation noise.** The same at 10 noise levels (0–0.4), 365 days of training data.
-- **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 3, 5, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
+- **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 4, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
 - **Truncated training window (prediction).** Noise-free daily data on days $1, \dots, T$ for 19 training lengths ($T$ = 7–200), with 1–4 week forecasts from day $T$. Data exposure is expressed as % of the time to peak seen ($100 × T$ / peak day).
 - **Behavioural data.** Models 1 and 2, compared with the UDE without behavioural data: recovery in sample (noise-free, 365 days, as in ideal conditions) and prediction out of sample (the truncated-window design), with contacts observed over the same window as infections. [DECISION: noise experiment too?]
 - [DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.
@@ -593,15 +612,29 @@ Each model gets one summary figure across locations; the per-location rows (I, c
 
 ::: {.callout-note title="Plan"}
 - S1: Data-generation parameters for every location (R₀, π₀, δ, ζ, N, c₀, ρ, peak day).
+  - ABC-SMC fitting details for R₀, π₀, δ and ζ (Pant pipeline, JHU CSSE mortality).
+  - Derivation of c₀ from EpiStorm-Mix: weighted IQR by US division, uniform sampling per state, resulting range 1.76–10.65.
 - S2: Per-location figures for all forms (infections, β(t), β(I/N)): upgrading Figs 9–20, regenerated from production.
+  - Pointwise rCRPS against prevalence (upgrading Fig 5).
+  - Recovered vs true peak day and peak size (unless this becomes panel D of Figure 3).
 - S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison).
+  - Last-20% block validation split as a sensitivity analysis for the prediction task.
 - S4: Multistart: retention rules compared, stability with 100 / 500 / 1000 seeds (10 locations), and solver diagnostics of failing seeds.
 - S5: Negative-binomial likelihood variants (unbounded, bounded, BigFloat, Poisson switch, stable): blow-up rates and runtime.
+  - Derivation of the Stirling form of the negative-binomial NLL.
 - S6: Symbolic regression settings sweep (25 settings): rCRPS, complexity, search vs selection failure, best-seed equations.
 - S7: Noise: per-location and per-noise-level figures; estimated φ.
-- S8: Limited data: horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.
+  - Ablation: noisy data fitted with the scaled NMSE instead of the negative-binomial NLL.
+- S8: Truncated training window (prediction): horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.
+  - Paired location-by-location differences between functional forms.
 - S9: [DECISION] Multiple-dataset model, if kept.
 - S10: Behavioural-data model settings (ΔI scaling, contact input scaling, contact loss weighting, re-initialisation, ρ prior, optimiser step size).
+- S11: Training sensitivity analyses.
+  - Choice of λ in the L2 regularisation (if not justified by citation).
+  - Initialisation range for φ.
+  - Initialisation range for ρ (overlaps with the ρ prior in S10).
+  - Redrawing initial values when the initial loss exceeds 10⁴: failed fits cut from 38% to 3%.
+- S12: Sparse observations (recovery): rCRPS against sampling interval $k$ for infections and β, per-location figures.
 :::
 
 ## Funding {.appendix}

@@ -111,6 +111,34 @@ function add_neg_bin_noise(data, noise_level, rng)
 end
 
 #=============================================================
+ADD GAMMA NOISE
+==============================================================# 
+
+
+function add_gamma_noise(data, noise_level, rng)
+    if noise_level == 0
+        return copy(data), Inf
+    end
+    r = 1 / noise_level^2
+    p = max.(data .* noise_level^2, nextfloat(0.0))
+    noisy_data = rand.(rng, Gamma.(r, p))
+    return noisy_data, noise_level
+end
+
+#=============================================================
+ADD NORMAL NOISE
+==============================================================# 
+
+
+function add_normal_noise(data, noise_level, rng)
+    if noise_level == 0
+        return copy(data), Inf
+    end
+    noisy_data = data .+ noise_level .* data .* randn(rng, length(data))
+    return noisy_data, noise_level
+end
+
+#=============================================================
 FORMAT EQUATION INTO STRING WITH 3SIGFIGS
 ==============================================================# 
 

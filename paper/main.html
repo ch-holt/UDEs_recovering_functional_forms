@@ -7,11 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Charlotte Holt">
-<meta name="author" content="Daniela De Angelis">
 <meta name="author" content="Sebastian Funk">
-<meta name="dcterms.date" content="2026-12-03">
+<meta name="author" content="Daniela De Angelis">
+<meta name="author" content="Nina Schmid">
+<meta name="author" content="Sam Abbott">
+<meta name="dcterms.date" content="2026-12-21">
 
-<title>Title to be chosen</title>
+<title>Recovering behavioural responses to epidemics using universal differential equations: a synthetic data experiment</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -106,7 +108,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Title to be chosen</h1>
+<h1 class="title">Recovering behavioural responses to epidemics using universal differential equations: a synthetic data experiment</h1>
 </div>
 
 
@@ -123,15 +125,31 @@ window.Quarto = {
           </p>
       </div>
     <div class="quarto-title-meta-contents">
+    <p class="author">Sebastian Funk </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            London School of Hygiene &amp; Tropical Medicine
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
     <p class="author">Daniela De Angelis </p>
   </div>
   <div class="quarto-title-meta-contents">
         <p class="affiliation">
-            UK Health Security Agency
+            University of Cambridge
           </p>
       </div>
     <div class="quarto-title-meta-contents">
-    <p class="author">Sebastian Funk </p>
+    <p class="author">Nina Schmid </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            University of Bonn
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Sam Abbott </p>
   </div>
   <div class="quarto-title-meta-contents">
         <p class="affiliation">
@@ -146,7 +164,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 3, 2026</p>
+      <p class="date">December 21, 2026</p>
     </div>
   </div>
   
@@ -160,17 +178,17 @@ window.Quarto = {
 
 <!--
 FIRST DRAFT OUTLINE (2026-11-23), written for sharing with collaborators before any prose.
-Following the epiforecasts group manual: one top-level bullet = one paragraph,
-written as the statement that paragraph will make, with 2–3 supporting points underneath.
+
 
 Markers:
   [TO DO]     result or analysis still pending
   [DECISION]  scope or method choice not yet made (to discuss with Seb / Dani / Nina)
   [CHECK]     number or claim to verify before it goes in the paper
+  [THOUGHT]   idea or reflection that may or may not go in the paper
 
 All numbers below come from the upgrading report (Sept 2026) or from TEST runs
-(data/exp_pro/sims/test/..., Sept–Nov 2026). They must be replaced by numbers
-from the production sweep submitted 2026-11-22 (HPC commit 060d9f3).
+(data/exp_pro/sims/test/..., Sept–Nov 2026). 
+I'll update them as I run the full experiments
 Citation keys are placeholders; reference.bib does not exist yet.
 -->
 <section id="abstract" class="level2">
@@ -185,12 +203,11 @@ Citation keys are placeholders; reference.bib does not exist yet.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<ul>
-<li><strong>Problem.</strong> How people change their behaviour in response to an epidemic alters transmission and limits the accuracy of epidemic forecasts, but the functional form of this response is unknown and is usually imposed by assumption.</li>
-<li><strong>Method.</strong> We embedded a neural network for a prevalence-dependent transmission rate β(I) in a SEIRD model, a universal differential equation (UDE), trained it on synthetic epidemics in 51 US locations generated from three known behavioural response functions, and applied symbolic regression to the trained network to recover an analytical form.</li>
-<li><strong>Key results.</strong> [TO DO: final numbers] Under ideal conditions the UDE outperformed a constant-β baseline in ~98% of location–form combinations, for both the infection trajectory and β(I); symbolic regression kept this performance but recovered the exact true expression only under restrictive search settings, because many expressions fit equally well over the observed prevalence range; performance held under negative-binomial observation noise up to [x] and needed about [x] days ([x]% of the time to peak) of data before beating the baseline. [TO DO: one clause on whether also observing a synthetic contact-rate stream improved recovery and forecasts.]</li>
-<li><strong>Significance.</strong> UDEs can learn an unknown behavioural response from epidemic data alone, but the learned function is only reliable within the range of prevalence observed, which sets out where this approach can and cannot be used before applying it to real behavioural data.</li>
-</ul>
+<p>Behavioural responses shape disease spread, but epidemic models that fail to account for behavioural change make imprecise forecasts, even though behavioural data are abundant. Integrating behaviour into models is mathematically complex, and existing approaches are often heuristic, require strong assumptions and do not leverage behavioural data.</p>
+<p>Hybrid mechanistic-machine learning models integrate established theory, maintaining interpretability, while allowing unknown processes to be learned from data. These remain under explored in epidemiology. Universal differential equations (UDEs) embed neural networks (NNs) within differential equations, offering a natural method for integrating behavioural data into mechanistic models. We tested whether a UDE can recover a known behavioural response from synthetic epidemic data, whether symbolic regression (SR) can turn the NN approximation into an interpretable analytical expression, whether the UDE predicts well, and whether performance is maintained with noisy and limited data.</p>
+<p>We represented behaviour as a prevalence-dependent transmission rate β(I) in an SEIRD model. We simulated epidemics in 51 US locations, using three known behavioural response functions. We replaced β(I) with a NN, fitted the UDE, and compared it with a constant-β SEIRD model and a random walk. We applied SR to the trained network and compared the recovered expressions with the generating functions. We added negative-binomial observational noise, made the training dataset sparser, and tested predictive abilities by truncating the data. Finally, we extended the model to an SEIRDc model with synthetic contact-rate data and a state variable representing behaviour.</p>
+<p>Under ideal conditions the UDE outperformed the constant-β model in 99% of location–function combinations, for both the trajectory and β(I). SR expressions maintained this performance but rarely matched the ground truth, since many expressions fit equally well over the observed prevalence range. Performance was maintained under noise, and the UDE needed about [x] days of data ([x]% of the time to peak) to beat the baseline. The SEIRDc model recovered both the behavioural response and how transmission depends on behaviour, and observing contact rates [improved / did not improve] recovery and forecasts.</p>
+<p>UDEs can recover a behavioural response, but SR rarely selects the ground truth expression. Next, we will apply this approach to COVID-19 data from the CoMix behavioural survey.</p>
 </div>
 </div>
 </section>
@@ -235,7 +252,7 @@ Citation keys are placeholders; reference.bib does not exist yet.
 <li>We simulated epidemics in 50 US states and DC from a SEIRD model with three known prevalence-dependent transmission rates (exponential, rational and mixed), using parameters fitted to state-level COVID-19 mortality <span class="citation" data-cites="pant2025">(<a href="#ref-pant2025" role="doc-biblioref"><strong>pant2025?</strong></a>)</span>.</li>
 <li>We replaced the transmission rate with a small neural network of prevalence, trained the resulting UDE on each epidemic, and applied symbolic regression to the trained network to recover an analytical form.</li>
 <li>We compared the UDE and the symbolic expression with a SEIRD model with constant transmission, using the CRPS of the infection trajectory and of the recovered transmission rate.</li>
-<li>We then degraded the data, adding negative-binomial observation noise and shortening the training period, to find where the method stops working.</li>
+<li>We then degraded the data by adding negative-binomial observation noise, by observing the epidemic less often (sparse sampling over the full year), and by shortening the training window, to find where the method stops working.</li>
 <li>We also fitted two UDEs that observe a synthetic contact rate, to test whether behavioural data improve recovery and forecasts.</li>
 <li>This sets out the conditions under which the approach is worth applying to real behavioural data, which we do in a following paper.</li>
 <li>Key references: <span class="citation" data-cites="pant2025 rackauckas2020universal cranmer2023pysr gneiting2007">(<a href="#ref-pant2025" role="doc-biblioref"><strong>pant2025?</strong></a>; <a href="#ref-rackauckas2020universal" role="doc-biblioref"><strong>rackauckas2020universal?</strong></a>; <a href="#ref-cranmer2023pysr" role="doc-biblioref"><strong>cranmer2023pysr?</strong></a>; <a href="#ref-gneiting2007" role="doc-biblioref"><strong>gneiting2007?</strong></a>)</span>.</li>
@@ -414,31 +431,67 @@ Table&nbsp;1: Parameters used to generate each epidemic trajectory. Location-spe
 <ul>
 <li><p><strong>We generated a synthetic contact-rate trajectory alongside each epidemic as a behavioural data stream.</strong></p>
 <ul>
-<li><p>We assume that the transmission rate <span class="math inline">\(\beta(t)\)</span> is proportional to some behavioural data, say the average number of contacts <span class="math inline">\(c(t)\)</span>. So we define: <span class="math display">\[
+<li>We assume that the transmission rate <span class="math inline">\(\beta(t)\)</span> is proportional to some behavioural data, say the average number of contacts <span class="math inline">\(c(t)\)</span>. So we define: <span class="math display">\[
 \beta(c(t))= \rho \cdot c(t)
-\]</span> where <span class="math inline">\(\rho\)</span> is the probability of transmission given a contact [TODO: check this against spatial UDE paper Tang].</p></li>
-<li><p>So we define <span class="math inline">\(c(t) = c₀ \, h(ζδI(t))\)</span>, with <span class="math inline">\(h\)</span> the same exponential, rational or mixed form as above, so <span class="math inline">\(β(t) = ρ \, c(t)\)</span> exactly with <span class="math inline">\(ρ = β₀/c₀\)</span>, where <span class="math inline">\(c_0\)</span> is the baseline contact rate in the absence of an epidemic.</p></li>
-<li><p>We will use the EpiStorm-Mix survey data set <span class="citation" data-cites="litvinovaEpistormMixMappingSocial2025">(<a href="#ref-litvinovaEpistormMixMappingSocial2025" role="doc-biblioref"><strong>litvinovaEpistormMixMappingSocial2025?</strong></a>)</span> to estimate a value for <span class="math inline">\(c_0\)</span>.</p></li>
-<li><p>In the EpiStorm dataset, contact rates range from the highest granularity for location is US division.</p></li>
-<li><p>We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division.</p></li>
-<li><p>For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.</p></li>
-<li><p>Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting <span class="math inline">\(c_0\)</span> values ranged between 1.76 and 10.65 but full details are in the SI.</p></li>
-<li><p>Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.</p></li>
+\]</span> where <span class="math inline">\(\rho\)</span> is the probability of transmission given a contact [TODO: check this against spatial UDE paper Tang].</li>
+<li>So we define <span class="math inline">\(c(t) = c₀ \, h(ζδI(t))\)</span>, with <span class="math inline">\(h\)</span> the same exponential, rational or mixed form as above, so <span class="math inline">\(β(t) = ρ \, c(t)\)</span> exactly with <span class="math inline">\(ρ = β₀/c₀\)</span>, where <span class="math inline">\(c_0\)</span> is the baseline contact rate in the absence of an epidemic.</li>
+<li>We will use the EpiStorm-Mix survey data set <span class="citation" data-cites="litvinovaEpistormMixMappingSocial2025">(<a href="#ref-litvinovaEpistormMixMappingSocial2025" role="doc-biblioref"><strong>litvinovaEpistormMixMappingSocial2025?</strong></a>)</span> to estimate a value for <span class="math inline">\(c_0\)</span>.</li>
+<li>In the EpiStorm dataset, contact rates range from the highest granularity for location is US division.</li>
+<li>We calculate weighted percentiles for the interquartile range of number of daily contacts for each US division.</li>
+<li>For each US division, we calculate the interquartile range of the number of daily contacts using weighted percentiles, where each respondent is weighted by their Ipsos survey weight so that the estimates are representative of the US population.</li>
+<li>Then for each state, we will identify which US division it is in and sample uniformly between the 25th and 75th percentile for that US division, the resulting <span class="math inline">\(c_0\)</span> values ranged between 1.76 and 10.65 but full details are in the SI.</li>
+<li>Contacts are noise-free in all current runs. [DECISION] Choose a contact noise model (Gamma or log-normal) or state this as a limitation.</li>
 </ul></li>
 <li><p>Figure 1 (planned): “Synthetic data. (A) β(I/N) for the three forms in each location. (B) Infection trajectories for all 51 locations, coloured by peak day. (C) Contact trajectories c(t) for the same locations. (D) Example noisy trajectories at four noise levels.”</p></li>
-<li><p><strong>We added negative-binomial observation noise to the infection trajectory.</strong></p>
+<li><p><strong>We added negative-binomial observation noise to the infection trajectory and gamma observation noise to the contact trajectory, to emulate real-world noisy observation data.</strong></p>
 <ul>
-<li>We draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion <span class="citation" data-cites="lloyd-smithMaximumLikelihoodEstimation2007 EstimatingTimevaryingReproduction daviesEstimatedTransmissibilityImpact2021a">(<a href="#ref-lloyd-smithMaximumLikelihoodEstimation2007" role="doc-biblioref">Lloyd-Smith 2007</a>; <a href="#ref-EstimatingTimevaryingReproduction" role="doc-biblioref">Abbott, n.d.</a>; <a href="#ref-daviesEstimatedTransmissibilityImpact2021a" role="doc-biblioref"><span class="nocase">Davies et al.</span> 2021</a>)</span>.</li>
-<li>Each observation is drawn independently as <span class="math inline">\(y_t \sim \text{NegBin}(I(t), r)\)</span>, where the shape parameter <span class="math inline">\(r=1/\phi^2\)</span>.</li>
-<li>The variance is <span class="math inline">\(I(t) + φ²·I(t)²\)</span>.</li>
-<li>We test different noise levels: <span class="math inline">\(φ ∈ {0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4}\)</span>.</li>
-<li><span class="math inline">\(φ = 0\)</span> is the noise-free trajectory.</li>
-<li>[TODO: regenerate and rerun noise experiments because the seed was set inside the negbin function]</li>
+<li>For the infection data, we draw each daily prevalence value independently from a negative binomial distribution to reflect overdispersion <span class="citation" data-cites="lloyd-smithMaximumLikelihoodEstimation2007 EstimatingTimevaryingReproduction daviesEstimatedTransmissibilityImpact2021a">(<a href="#ref-lloyd-smithMaximumLikelihoodEstimation2007" role="doc-biblioref">Lloyd-Smith 2007</a>; <a href="#ref-EstimatingTimevaryingReproduction" role="doc-biblioref">Abbott, n.d.</a>; <a href="#ref-daviesEstimatedTransmissibilityImpact2021a" role="doc-biblioref"><span class="nocase">Davies et al.</span> 2021</a>)</span>.</li>
+<li>Each observation is drawn independently as <span class="math inline">\(y_t \sim \text{NegBin}(I(t), r)\)</span>, where the dispersion (size) parameter <span class="math inline">\(r=1/\phi^2\)</span>.</li>
+<li>The variance is <span class="math inline">\(I(t) + \phi^2·I(t)²\)</span>.</li>
+<li>We parameterise by <span class="math inline">\(\phi\)</span> rather than <span class="math inline">\(r\)</span> because <span class="math inline">\(\phi\)</span> is approximately the coefficient of variation (<span class="math inline">\(\text{CV} = \sqrt{1/I(t) + \phi^2} \approx \phi\)</span> for large counts), increases with noise, and is directly comparable to the contact noise level.</li>
+<li>We test different noise levels: <span class="math inline">\(\phi \in \{0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4\}\)</span>.</li>
+<li>We assume that each person’s daily number of contacts follows a negative binomial distribution <span class="citation" data-cites="mossongSocialContactsMixing2008 gimmaChangesSocialContacts2022">(<a href="#ref-mossongSocialContactsMixing2008" role="doc-biblioref">Mossong et al. 2008</a>; <a href="#ref-gimmaChangesSocialContacts2022" role="doc-biblioref">Gimma et al. 2022</a>)</span>, so when we take the average daily contact rate we assume this follows a gamma distribution. By the central limit theorem [CITE], for large sample sizes, the average of independent and identically distributed (i.i.d.) random variables converges to a normal distribution, however, when dispersion is high relative to the sample size, a better approximation for i.i.d. negative binomial random variables is a gamma distribution <span class="citation" data-cites="shilaneConfidenceIntervalsNegative2010">(<a href="#ref-shilaneConfidenceIntervalsNegative2010" role="doc-biblioref"><strong>shilaneConfidenceIntervalsNegative2010?</strong></a>)</span>. In the SI, we also test and compare to a normal noise model for the contact data.</li>
+<li>We therefore draw each daily observation independently as <span class="math inline">\(y_t \sim \text{Gamma}(\alpha, \theta)\)</span>, with shape <span class="math inline">\(\alpha = 1/\phi_c^2\)</span> and scale <span class="math inline">\(\theta = c(t)\,\phi_c^2\)</span>. This gives <span class="math inline">\(\mathbb{E}[y_t] = c(t)\)</span>, <span class="math inline">\(\text{Var}(y_t) = \phi_c^2\,c(t)^2\)</span>, and a CV of exactly <span class="math inline">\(\phi_c\)</span>.</li>
+<li>Infection and contact noise are therefore on the same (CV) scale.</li>
+<li>For the contact data, we test different noise levels: <span class="math inline">\(\phi_c \in \{0.05, 0.1, 0.15, 0.2\}\)</span></li>
+<li><span class="math inline">\(\phi = 0\)</span> and <span class="math inline">\(\phi_c=0\)</span> correspond to the noise-free trajectories.</li>
+<li>We do not give our UDE model <span class="math inline">\(\phi\)</span> or <span class="math inline">\(\phi_c\)</span>, it is estimated jointly as a free parameter with the NN parameters.</li>
+<li>Noise is drawn with a separate random number generator for each location and functional form, this means realisations are independent across locations and functional forms.</li>
 <li>[TODO: check reproducibility with the seed and maybe use a specific random generator throughout]</li>
 </ul></li>
-<li><p><strong>We added lognormal/gamma observation noise to the contact trajectory.</strong></p>
+<li><p><strong>We reduced the training data in two ways: sparser sampling and a shorter training window.</strong></p>
 <ul>
-<li>[DECISION: choose a contact noise model (Gamma or log-normal) and run the experiments with noisy contact data]</li>
+<li><em>Sparse sampling</em>: we kept every <span class="math inline">\(k\)</span>-th day of the trajectories, <span class="math inline">\(k ∈ \{1, 2, 4, 7, 14\}\)</span>, so the data still cover the whole epidemic but with fewer observations. <span class="math inline">\(k = 7\)</span> corresponds to weekly reporting, which is typical of surveillance data. [DECISION: choose the k values, do we have k the same for contacts and infections? also this is just subsampling prevalence and not ‘weekly aggregated incidence reporting’ which could arguably mbe more interesting]</li>
+<li><em>Truncation</em>: we kept daily observations on days <span class="math inline">\(1, \dots, T\)</span> only, with <span class="math inline">\(T ∈ \{7, 14, 21, \dots, 200\}\)</span> (19 training lengths), so the model sees only the start of the epidemic.</li>
+<li>Sparse datasets are used for the recovery task, and truncated datasets for the prediction task (see Recovery and prediction tasks).</li>
+<li>[DECISION: Sparse and truncated together (e.g.&nbsp;weekly data with <span class="math inline">\(T = 28\)</span>–<span class="math inline">\(84\)</span>) as a realistic prediction setting?]</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="recovery-and-prediction-tasks" class="level3">
+<h3 class="anchored" data-anchor-id="recovery-and-prediction-tasks">Recovery and prediction tasks</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>We assessed each model on two tasks: recovering the dynamics within the observed window, and predicting beyond it.</strong>
+<ul>
+<li><em>Recovery</em> asks whether the model can reconstruct the infection trajectory and the transmission rate <span class="math inline">\(β(I)\)</span> from the data it was trained on. Since we are conducting a synthetic data experiment, we assess recovery of the transmission rate <span class="math inline">\(\beta(I)\)</span> in sample over observed prevalence ranges, and out of sample over the full prevalence range (0-100%). We also look at trying to interpret the recovered functional form of <span class="math inline">\(\beta(I)\)</span>, by applying symbolic regression to the trained neural network and comparing to the generating function. The ideal-conditions, observation-noise and sparse-sampling experiments are recovery tasks, with data covering days 1–365.</li>
+<li><em>Prediction</em> asks whether a model trained on the start of an epidemic can make good forecasts. Here, we give our model only the early outbreak data and expand the size of the training window up to the full epidemic period. The truncated-window experiments are prediction tasks: we train on days <span class="math inline">\(1, \dots, T\)</span> and forecast days <span class="math inline">\(T+1, \dots, T+28\)</span>.</li>
+</ul></li>
+<li><strong>The two tasks are scored on different targets and have different validation sets (see Training).</strong>
+<ul>
+<li><em>Recovery</em>: CRPS of the infection trajectory on every day from 1 to 365, including days not observed in the sparse experiments, and CRPS of <span class="math inline">\(β\)</span> over the four prevalence ranges (see Baseline and evaluation). We also recover the analytical form of the transmission rate and compare it to the generating function, as well as replacing <span class="math inline">\(\beta\)</span> with the analytical form and propagating the ODE forward to see if the infection trajectory is still recovered.</li>
+<li><em>Prediction</em>: CRPS of the 1–4 week forecast of the infection trajectory after day <span class="math inline">\(T\)</span>, peak timing and size errors, and CRPS of <span class="math inline">\(β\)</span> over the four prevalence ranges, where the observed range is now the maximum <span class="math inline">\(I/N\)</span> seen up to day <span class="math inline">\(T\)</span>. [DECISION: is out-of-sample beta relevant for prediction or should I exclude it here and just focus on infectious trajectory scores?]</li>
 </ul></li>
 </ul>
 </div>
@@ -472,7 +525,7 @@ Table&nbsp;1: Parameters used to generate each epidemic trajectory. Location-spe
 <ul>
 <li>We assume the transmission rate is proportional to the number of contacts so <span class="math inline">\(β = ρ \,c(t)\)</span>, and estimate <span class="math inline">\(\rho\)</span> as a free parameter.</li>
 <li>We introduce another state variable <span class="math inline">\(dc/dt\)</span> into our system, that represents how contacts change over time.</li>
-<li>We set <span class="math inline">\(dc/dt = c·g^\psi_{NN}(I/N₀, ΔI/N₀, c/c₀)\)</span> with <span class="math inline">\(ΔI = dI/dt\)</span> and <span class="math inline">\(c(0) = c₀\)</span> known, where <span class="math inline">\(g^\psi_{NN}\)</span> is our neural network that is trying to learn how behaviour responds to the epidemic dynamics.<br>
+<li>We set <span class="math inline">\(dc/dt = c·g^\psi_{NN}(I/N₀, ΔI/N₀, c/c₀)\)</span> with <span class="math inline">\(ΔI = dI/dt\)</span> and <span class="math inline">\(c(0)\)</span> set to the first observed contact value (slightly below <span class="math inline">\(c₀\)</span>, because contacts have already responded to <span class="math inline">\(I(0)\)</span>), where <span class="math inline">\(g^\psi_{NN}\)</span> is our neural network that is trying to learn how behaviour responds to the epidemic dynamics.<br>
 </li>
 <li>The contact network has 3 inputs, two hidden layers of 5 neurons each, GELU activation functions, and an identity output that allows <span class="math inline">\(dc/dt\)</span> to be negative, reflecting when contacts decrease.</li>
 <li>Fitting contacts as a state, not as an interpolated input, lets the model run forward without future survey data.</li>
@@ -505,7 +558,7 @@ Table&nbsp;1: Parameters used to generate each epidemic trajectory. Location-spe
 <p><span id="eq-scaledNMSE_X_loss"><span class="math display">\[
 \mathrm{L}^X_{MSE}(\theta)=\frac{1}{T} \sum_{t=1}^T \left(\frac{\hat{x}_t(\theta) - x_t}{x_{\max} - x_{\min}}\right)^2
 \tag{6}\]</span></span></p></li>
-<li><p><em>Noisy infection data</em>: negative-binomial negative log-likelihood (NLL) with <span class="math inline">\(φ\)</span> estimated jointly as <span class="math inline">\(\log φ\)</span> [CITE the phi = 1/sqrt r reference].</p></li>
+<li><p><em>Noisy infection data</em>: negative-binomial negative log-likelihood (NLL) with <span class="math inline">\(\phi\)</span> estimated jointly as <span class="math inline">\(\log \phi\)</span> [<span class="citation" data-cites="lloyd-smithMaximumLikelihoodEstimation2007">Lloyd-Smith (<a href="#ref-lloyd-smithMaximumLikelihoodEstimation2007" role="doc-biblioref">2007</a>)</span>; <span class="citation" data-cites="epinow2">(<a href="#ref-epinow2" role="doc-biblioref"><strong>epinow2?</strong></a>)</span>; <span class="citation" data-cites="stan_prior_choice">(<a href="#ref-stan_prior_choice" role="doc-biblioref"><strong>stan_prior_choice?</strong></a>)</span>;].</p></li>
 <li><p>We used a numerically stable form of the negative binomial likelihood (Stirling form for <span class="math inline">\(r ≥ 10\)</span>, as in R’s <code>lgammacor</code> [CITE]), because the naive form made <span class="math inline">\(φ → 0\)</span> spuriously attractive (18-27% of seeds blew up [TODO: check this number / which settings I want to refer to here]) due to rounding errors and the code not being able to store enough digits [TODO: rephrase this].</p></li>
 <li><p>The negative binomial NLL is given by, <span class="math display">\[
 L^X_{NB}(\theta) = \sum_{t=1}^{T}\Big[(x_t + r)\,\operatorname{log1p}\!\left(\tfrac{\hat{x}_t(\theta)}{r}\right) - x_t\log\hat{x}_t(\theta) - A(x_t, r)\Big]
@@ -519,18 +572,29 @@ A(x, r) =
 \end{cases}
 \]</span></p></li>
 <li><p>The derivation of the Stirling formula and alternative solutions that were explored can be found in the SI.</p></li>
-<li><p><em>Noisy contact data</em>: [DECISION: specify a noise model for contact data] lognormal/gamma NLL <span class="math display">\[
-L^X_{LN/G}(\theta) = ...
-\]</span></p></li>
+<li><p><em>Noisy contact data</em>: gamma negative log-likelihood with mean <span class="math inline">\(\hat{c}_t(\theta)\)</span> and coefficient of variation <span class="math inline">\(\phi_c\)</span>, estimated jointly as <span class="math inline">\(\log\phi_c\)</span>. With shape <span class="math inline">\(a = 1/\phi_c^2\)</span>, the NLL is</p>
+<p><span class="math display">\[
+L^C_{G}(\theta) = \sum_{t=1}^{T}\Big[a\Big(\tfrac{c_t}{\hat{c}_t(\theta)} - \log\tfrac{c_t}{\hat{c}_t(\theta)} - 1\Big) + B(a) + \log c_t\Big]
+\]</span></p>
+<p>where <span class="math inline">\(B(a) = \log\Gamma(a) - a\log a + a\)</span>, computed for <span class="math inline">\(a \ge 10\)</span> with the same Stirling form as the negative binomial,</p>
+<p><span class="math display">\[
+B(a) =
+\begin{cases}
+\log\Gamma(a) - a\log a + a, &amp; a &lt; 10 \\[4pt]
+-\tfrac{1}{2}\log a + \tfrac{1}{2}\log 2\pi + s(a), &amp; a \ge 10
+\end{cases}
+\]</span></p>
+<p>This avoids the same cancellation as in the negative binomial when <span class="math inline">\(\phi_c\)</span> is small (<span class="math inline">\(a\)</span> large).</p></li>
 </ul></li>
-<li><p>Therefore the the training objective for each of the models is to minimise the following loss functions respectively:</p>
+<li><p>Therefore the training objective for each of the models is to minimise the following loss functions respectively:</p>
 <ul>
 <li>Main UDE model - no noise: <span class="math inline">\(L = L^I_{MSE} + L_{\text{reg}}\)</span></li>
 <li>Main UDE model - noisy infection data: <span class="math inline">\(L = L^I_{NB} + L_{\text{reg}}\)</span></li>
 <li>Behavioural UDE models - no noise: <span class="math inline">\(L = L^I_{MSE} + L^C_{MSE} + L_{\text{reg}}\)</span></li>
-<li>Behavioural UDE models - noise infection and contact data: <span class="math inline">\(L = L^I_{NB} + L^C_{LN/G} + L_{\text{reg}}\)</span></li>
+<li>Behavioural UDE models - noisy infection and contact data: <span class="math inline">\(L = L^I_{NB} + L^C_{G} + L_{\text{reg}}\)</span> (or <span class="math inline">\(L^C_{N}\)</span> in the SI)</li>
+<li>In general, each data stream uses its NLL when it is noisy and the range-normalised MSE when it is noise-free.</li>
 </ul></li>
-<li><p>Key references: <span class="citation" data-cites="epinow2 stan_prior_choice schmid2026wastewater">(<a href="#ref-epinow2" role="doc-biblioref"><strong>epinow2?</strong></a>; <a href="#ref-stan_prior_choice" role="doc-biblioref"><strong>stan_prior_choice?</strong></a>; <a href="#ref-schmid2026wastewater" role="doc-biblioref"><strong>schmid2026wastewater?</strong></a>)</span>.</p></li>
+<li><p>Key references: <span class="citation" data-cites="schmid2026wastewater">(<a href="#ref-schmid2026wastewater" role="doc-biblioref"><strong>schmid2026wastewater?</strong></a>)</span>.</p></li>
 </ul></li>
 <li><strong>Training.</strong>
 <ul>
@@ -539,7 +603,7 @@ L^X_{LN/G}(\theta) = ...
 <li>In the noisy data case, we initialise <span class="math inline">\(φ\)</span> from a log-uniform distribution on <span class="math inline">\([10^{-3}, 1]\)</span> [TODO: A sensitivity analysis on the choice of initialisation range for <span class="math inline">\(\phi\)</span> can be found in the SI, or reference?].</li>
 <li>In the behavioural model 1, we initialise <span class="math inline">\(ρ\)</span> from a uniform distribution on <span class="math inline">\([0, 0.25]\)</span>. A sensitivity analysis on the choice of the initialisation range for <span class="math inline">\(ρ\)</span> can be found in the SI [TODO: I only tested between 0 and 1 so try otgher bounds, or calculation ? rho = beta/c0 so roughly what is feasible].</li>
 <li>[DECISION: In behavioural model 3 we initialise <span class="math inline">\(\tau\)</span> from…]</li>
-<li>In the behavioural models, initial values are redrawn if the initial loss exceeds <span class="math inline">\(10⁴\)</span> (following <span class="citation" data-cites="kuwaharaPredictingCOVID19Pandemic2023">(<a href="#ref-kuwaharaPredictingCOVID19Pandemic2023" role="doc-biblioref">Kuwahara and Bauch 2023</a>)</span>), which cut failed fits from 38% to 3%, further details in the SI.</li>
+<li>In the behavioural models, initial values are redrawn if the initial loss exceeds <span class="math inline">\(10⁴\)</span> (following <span class="citation" data-cites="kuwaharaPredictingCOVID19Pandemic2023">(<a href="#ref-kuwaharaPredictingCOVID19Pandemic2023" role="doc-biblioref">Kuwahara and Bauch 2023</a>)</span>), which cut failed fits from 38% to 3%, further details in the SI [DECISION: should I also do this for the main model?].</li>
 <li>We train each initialisation of our UDE using the Adam optimiser <span class="citation" data-cites="kingmaAdamMethodStochastic2017">(<a href="#ref-kingmaAdamMethodStochastic2017" role="doc-biblioref">Kingma and Ba 2017</a>)</span> with learning rate <span class="math inline">\(\eta = 10⁻³\)</span> for 2,500 iterations, followed by the L-BFGS optimiser <span class="citation" data-cites="zotero-item-1591">(<a href="#ref-zotero-item-1591" role="doc-biblioref">Nocedal and Wright 2006</a>)</span> with <span class="math inline">\(m=10\)</span> previous iterations stored, for up to 2,000 iterations [TODO: justify parameter choices / use Optuna].</li>
 <li>At each step we use gradients calculated by automatic differentiation through the ODE solver (Zygote, SciMLSensitivity).</li>
 <li>We use different train / validation splits for the task of recovery and forecasting respectively:
@@ -561,9 +625,9 @@ L^X_{LN/G}(\theta) = ...
 <li>The thresholds were chosen heuristically as follows [CHECK: do I include reglarisation here?]:
 <ul>
 <li>Main UDE model - no noise: <span class="math inline">\(L_{MSE}^{I_{\text{val}}}(\theta) &lt; 10^{-3}\)</span></li>
-<li>Main UDE model - noisy infection data: <span class="math inline">\(L_{NB}^{I_{\text{val}}}(\theta) &lt; 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})\)</span> of the best initialisation</li>
+<li>Main UDE model - noisy infection data: <span class="math inline">\(L_{NB}^{I_\text{val}}(\theta) - L_{NB}^{I_\text{val}}(\theta_\text{best}) &lt; 10\)</span> of the best initialisation</li>
 <li>Behavioural UDE models - no noise: <span class="math inline">\(L_{MSE}^{I_{\text{val}}}(\theta) &lt; 10^{-3}\)</span> and <span class="math inline">\(L_{MSE}^{c_{\text{val}}}(\theta) &lt; 10^{-3}\)</span></li>
-<li>Behavioural UDE models - noise infection and contact data: <span class="math inline">\(L_{NB}^{I_{\text{val}}}(\theta) &lt; 10 \cdot L_{NB}^{I_{\text{val}}}(\theta_\text{best})\)</span> of the best initialisation and <span class="math inline">\(L_{LN/G}^{c_{\text{val}}}(\theta) &lt; 10 \cdot L_{LN/G}^{c_{\text{val}}}(\theta_\text{best})\)</span> of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]</li>
+<li>Behavioural UDE models - noisy infection data: <span class="math inline">\(\left(L_{NB}^{I_{\text{val}}} + L_{G/LN}^{c_{\text{val}}}\right)(\theta) - \left(L_{NB}^{I_{\text{val}}} + L_{G/LN}^{c_{\text{val}}}\right)(\theta_\text{best}) &lt; 10\)</span> of the best initialisation. [THOUGHT: does this need to be separately defined for the model with two NNs? same as the loss function. Or can theta refer to both NN parameters?]</li>
 </ul></li>
 <li>[DECISION: this rule was chosen heuristically and I thought about this and other options a bit but not very formally. Should this be included in the SI or the discussion as a direction for future work?]</li>
 <li>The retained ensemble gives the UDE’s predictive distribution, so its uncertainty reflects optimisation rather than statistical uncertainty. [DECISION: do we want to think about uncertainty more -&gt; or add in the discussion as a direction for future work?]</li>
@@ -625,8 +689,8 @@ L^X_{LN/G}(\theta) = ...
 <li><p><strong>We compared every model with two baselines: an SEIRD model with a single constant β₀, and an SEIRD model with a transmission rate that follows a random walk.</strong></p>
 <ul>
 <li>[DECISION: do we need this baseline if we have the RW?] In the constant β₀ case, the baseline is constructed by fitting an SEIRD model with the same epidemiological parameters and initial conditions as the UDE, estimating the single constant scalar transmission-rate with the same two-stage optimiser.</li>
-<li>[TODO: at the moment in the noisy case phi is also fitted -&gt; remove this]</li>
-<li>We evaluate uncertainty using a Laplace/delta-method approximation at the fitted optimum: the standard nonlinear least-squares delta method for noise-free data, and the inverse Hessian of the negative binomial log-likelihood for noisy data.</li>
+<li>The baseline is fitted with the scaled MSE loss at every noise level, so no dispersion parameter is estimated. We evaluate uncertainty with the nonlinear least-squares delta method at the fitted optimum, for both noise-free and noisy data.</li>
+<li>For the noisy data in the UDE model, we use the negative-binomial negative log-likelihood, but we run the experiment conintuing to use the scaled NMSE and results are in the SI.</li>
 <li>To compare against the UDE ensemble, we draw <span class="math inline">\(N_\text{draws}\)</span> samples from a normal distribution with mean equal to the optimised scalar <span class="math inline">\(\hat{\beta}_0\)</span> and standard deviation equal to the estimated standard error, where <span class="math inline">\(N_\text{draws}\)</span> is equal to the number of seeds retained after multistart for the UDE [THOUGHTS: will N alway equal 100 with this ‘rejection’ sampling method I’m going to try?].</li>
 <li>This baseline allows us to see whether the UDE model is able to recover time-varying properties.</li>
 <li>[TODO: In the random walk baseline, we replace <span class="math inline">\(\beta\)</span> in the ODE system with a random walk. We then fit the model using NUTS from Turing.jl and make daily predictions.]</li>
@@ -648,6 +712,7 @@ rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
 <p>with <span class="math inline">\(rCRPS &lt; 1\)</span> indicating the UDE outperforms the baseline.</p>
 <ul>
 <li>Where we pool across functional forms, locations, forecast horizons, noise levels or training lengths, we report the ratio of the mean CRPS of the UDE to the mean CRPS of the baseline, rather than the mean of the rCRPS values, to avoid biasing the results [TODO: citation from Kaitlyn].</li>
+<li>For the prediction task, rCRPS is computed on the forecast window only and pooled over 1–4 week horizons.</li>
 <li>We also report peak timing and peak size errors.</li>
 <li>Key references: <span class="citation" data-cites="bracher2021">(<a href="#ref-bracher2021" role="doc-biblioref"><strong>bracher2021?</strong></a>)</span>.</li>
 </ul></li>
@@ -673,10 +738,10 @@ rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
 <ul>
 <li><strong>Ideal conditions.</strong> All 51 locations × 3 forms, noise-free, 365 days of training data, 100 initialisations each.</li>
 <li><strong>Observation noise.</strong> The same at 10 noise levels (0–0.4), 365 days of training data.</li>
-<li><strong>Limited training data.</strong> Noise-free data truncated at 19 training lengths (7–200 days), with 1–4 week forecasts from the end of training; data exposure expressed as % of the time to peak seen (100 × training length / peak day).</li>
+<li><strong>Sparse observations (recovery).</strong> [DECISION: values of <span class="math inline">\(k\)</span>] Noise-free data over days 1–365, sampled every <span class="math inline">\(k ∈ \{1, 2, 4, 7, 14\}\)</span> days; scored on the full daily trajectory and <span class="math inline">\(β\)</span> in and out-of-sample.</li>
+<li><strong>Truncated training window (prediction).</strong> Noise-free daily data on days <span class="math inline">\(1, \dots, T\)</span> for 19 training lengths (<span class="math inline">\(T\)</span> = 7–200), with 1–4 week forecasts from day <span class="math inline">\(T\)</span>. Data exposure is expressed as % of the time to peak seen (<span class="math inline">\(100 × T\)</span> / peak day).</li>
 <li><strong>Behavioural data.</strong> Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.</li>
 <li>[DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.</li>
-<li>All experiments run in the production sweep submitted 2026-11-22 (HPC commit 060d9f3).</li>
 </ul>
 </div>
 </div>
@@ -695,8 +760,8 @@ rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
 <div class="callout-body-container callout-body">
 <ul>
 <li>We used Julia with DifferentialEquations.jl, Lux.jl, Optimization.jl, SciMLSensitivity.jl, Zygote.jl and SymbolicRegression.jl, and DrWatson for project management, on the LSHTM HPC cluster.</li>
-<li>Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].</li>
-<li>[TO DO] Make the repository public with a README that reproduces every figure, and get one group member to review it (group manual requirement).</li>
+<li>[DECISION: how will I record computation time? ] Compute: median ~1 h per seed for the UDE and ~0.9 h for SR [CHECK against production].</li>
+<li>[TO DO] Make the repository public with a README that reproduces every figure</li>
 </ul>
 </div>
 </div>
@@ -825,8 +890,31 @@ rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
 </div>
 </div>
 </section>
-<section id="limited-training-data" class="level3">
-<h3 class="anchored" data-anchor-id="limited-training-data">Limited training data</h3>
+<section id="sparse-observations-recovery" class="level3">
+<h3 class="anchored" data-anchor-id="sparse-observations-recovery">Sparse observations: recovery</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Plan
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>[TO DO: not yet run] How sparse can the data be before recovery of the trajectory and β(I) breaks down?</strong>
+<ul>
+<li>Hypothesis: weekly data (<span class="math inline">\(k = 7\)</span>) are enough to recover the trajectory and β in the observed range, because the full epidemic curve is still covered; fortnightly data lose the peak in fast epidemics.</li>
+<li>Figure (planned): “rCRPS against sampling interval <span class="math inline">\(k\)</span> for infections (all days, and unobserved days only) and β (observed / epidemic / full range), one panel per form.”</li>
+<li>Check whether locations with early, sharp peaks (peak day 40–60) degrade first.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="truncated-training-windows-prediction" class="level3">
+<h3 class="anchored" data-anchor-id="truncated-training-windows-prediction">Truncated training windows: prediction</h3>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -967,16 +1055,44 @@ rCRPS = \frac{CRPS_{\text{UDE}}}{CRPS_{\text{baseline}}}
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li>S1: Data-generation parameters for every location (R₀, π₀, δ, ζ, N, c₀, ρ, peak day).</li>
-<li>S2: Per-location figures for all forms (infections, β(t), β(I/N)): upgrading Figs 9–20, regenerated from production.</li>
-<li>S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison).</li>
+<li>S1: Data-generation parameters for every location (R₀, π₀, δ, ζ, N, c₀, ρ, peak day).
+<ul>
+<li>ABC-SMC fitting details for R₀, π₀, δ and ζ (Pant pipeline, JHU CSSE mortality).</li>
+<li>Derivation of c₀ from EpiStorm-Mix: weighted IQR by US division, uniform sampling per state, resulting range 1.76–10.65.</li>
+</ul></li>
+<li>S2: Per-location figures for all forms (infections, β(t), β(I/N)): upgrading Figs 9–20, regenerated from production.
+<ul>
+<li>Pointwise rCRPS against prevalence (upgrading Fig 5).</li>
+<li>Recovered vs true peak day and peak size (unless this becomes panel D of Figure 3).</li>
+</ul></li>
+<li>S3: Choice of solver, tolerance and train/validation split (tables and violins from the hyperparameter comparison).
+<ul>
+<li>Last-20% block validation split as a sensitivity analysis for the prediction task.</li>
+</ul></li>
 <li>S4: Multistart: retention rules compared, stability with 100 / 500 / 1000 seeds (10 locations), and solver diagnostics of failing seeds.</li>
-<li>S5: Negative-binomial likelihood variants (unbounded, bounded, BigFloat, Poisson switch, stable): blow-up rates and runtime.</li>
+<li>S5: Negative-binomial likelihood variants (unbounded, bounded, BigFloat, Poisson switch, stable): blow-up rates and runtime.
+<ul>
+<li>Derivation of the Stirling form of the negative-binomial NLL.</li>
+</ul></li>
 <li>S6: Symbolic regression settings sweep (25 settings): rCRPS, complexity, search vs selection failure, best-seed equations.</li>
-<li>S7: Noise: per-location and per-noise-level figures; estimated φ.</li>
-<li>S8: Limited data: horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.</li>
+<li>S7: Noise: per-location and per-noise-level figures; estimated φ.
+<ul>
+<li>Ablation: noisy data fitted with the scaled NMSE instead of the negative-binomial NLL.</li>
+</ul></li>
+<li>S8: Truncated training window (prediction): horizon × % of peak heatmaps, β(t) forecasts, pooled plots without 7 and 14 days, per-location small multiples.
+<ul>
+<li>Paired location-by-location differences between functional forms.</li>
+</ul></li>
 <li>S9: [DECISION] Multiple-dataset model, if kept.</li>
 <li>S10: Behavioural-data model settings (ΔI scaling, contact input scaling, contact loss weighting, re-initialisation, ρ prior, optimiser step size).</li>
+<li>S11: Training sensitivity analyses.
+<ul>
+<li>Choice of λ in the L2 regularisation (if not justified by citation).</li>
+<li>Initialisation range for φ.</li>
+<li>Initialisation range for ρ (overlaps with the ρ prior in S10).</li>
+<li>Redrawing initial values when the initial loss exceeds 10⁴: failed fits cut from 38% to 3%.</li>
+</ul></li>
+<li>S12: Sparse observations (recovery): rCRPS against sampling interval <span class="math inline">\(k\)</span> for infections and β, per-location figures.</li>
 </ul>
 </div>
 </div>
@@ -1011,6 +1127,9 @@ Cranmer, Miles. 2023. <em>Interpretable <span>Machine Learning</span> for <span>
 <div id="ref-daviesEstimatedTransmissibilityImpact2021a" class="csl-entry" role="listitem">
 <span class="nocase">Davies, Nicholas G., Sam Abbott, Rosanna C. Barnard, et al.</span> 2021. <span>“Estimated Transmissibility and Impact of <span>SARS-CoV-2</span> Lineage <span>B</span>.1.1.7 in <span>England</span>.”</span> <em>Science (New York, N.y.)</em> 372 (6538): eabg3055. <a href="https://doi.org/10.1126/science.abg3055">https://doi.org/10.1126/science.abg3055</a>.
 </div>
+<div id="ref-gimmaChangesSocialContacts2022" class="csl-entry" role="listitem">
+Gimma, Amy, James D. Munday, Kerry L. M. Wong, et al. 2022. <span>“Changes in Social Contacts in <span>England</span> During the <span>COVID-19</span> Pandemic Between <span>March</span> 2020 and <span>March</span> 2021 as Measured by the <span>CoMix</span> Survey: <span>A</span> Repeated Cross-Sectional Study.”</span> <em>PLOS Medicine</em> 19 (3): e1003907. <a href="https://doi.org/10.1371/journal.pmed.1003907">https://doi.org/10.1371/journal.pmed.1003907</a>.
+</div>
 <div id="ref-gneitingStrictlyProperScoring2007" class="csl-entry" role="listitem">
 Gneiting, Tilmann, and Adrian E Raftery. 2007. <span>“Strictly <span>Proper Scoring Rules</span>, <span>Prediction</span>, and <span>Estimation</span>.”</span> <em>Journal of the American Statistical Association</em> 102 (477): 359–78. <a href="https://doi.org/10.1198/016214506000001437">https://doi.org/10.1198/016214506000001437</a>.
 </div>
@@ -1031,6 +1150,9 @@ Lauer, Stephen A., Kyra H. Grantz, Qifang Bi, et al. 2020. <span>“The <span>In
 </div>
 <div id="ref-lloyd-smithMaximumLikelihoodEstimation2007" class="csl-entry" role="listitem">
 Lloyd-Smith, James O. 2007. <span>“Maximum <span>Likelihood Estimation</span> of the <span>Negative Binomial Dispersion Parameter</span> for <span>Highly Overdispersed Data</span>, with <span>Applications</span> to <span>Infectious Diseases</span>.”</span> <em>PLoS ONE</em> 2 (2): e180. <a href="https://doi.org/10.1371/journal.pone.0000180">https://doi.org/10.1371/journal.pone.0000180</a>.
+</div>
+<div id="ref-mossongSocialContactsMixing2008" class="csl-entry" role="listitem">
+Mossong, Joël, Niel Hens, Mark Jit, et al. 2008. <span>“Social <span>Contacts</span> and <span>Mixing Patterns Relevant</span> to the <span>Spread</span> of <span>Infectious Diseases</span>.”</span> <em>PLoS Medicine</em> 5 (3): e74. <a href="https://doi.org/10.1371/journal.pmed.0050074">https://doi.org/10.1371/journal.pmed.0050074</a>.
 </div>
 <div id="ref-zotero-item-1591" class="csl-entry" role="listitem">
 Nocedal, Jorge, and Stephen J Wright. 2006. <em>Numerical <span>Optimization</span></em>. Springer.

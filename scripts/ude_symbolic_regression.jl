@@ -108,8 +108,9 @@ const train_length = parse(Int, get(ARGS, 3, "365"))
 # SR setting - default "production" (SR_PRODUCTION_SETTING below); an integer picks that entry of
 # SR_SETTINGS, the 25-setting sweep run on the test UDE fits
 const sr_setting_arg = get(ARGS, 4, "production")
-
-println("Settings: beta=$(beta_function), noise=$(noise), train_length=$(train_length), SR setting=$(sr_setting_arg)")
+const k = parse(Int, get(ARGS, 5, "1"))
+const split_type = get(ARGS, 6, "recovery")
+println("Settings: beta=$(beta_function), noise=$(noise), train_length=$(train_length), SR setting=$(sr_setting_arg), k=$(k), split_type=$(split_type)")
 
 # Production setting, chosen from the sweep below: fitted on the NN at 1000 points on [0, 1],
 # parsimony=2, maxsize=14, complexity_of_constants=2
@@ -143,7 +144,7 @@ setting = sr_setting_arg == "production" ? SR_PRODUCTION_SETTING : SR_SETTINGS[p
 println("Running symbolic regression for location: $(location), $(sr_name(setting))")
 
 # Production UDE folder (same name as in scripts/ude_model_single_traj.jl)
-sim_name = "UDE_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)"
+sim_name = "UDE_single_beta=$(beta_function)_traindata=$(train_length)_noise=$(noise)$(k == 1 ? "" : "_k=$(k)")$(split_type == "prediction" ? "_split=end" : "")"
 root = datadir("exp_pro","sims",  "ude_single", sim_name, "synthetic_$(location)")
 
 # Number of NN inputs (single vs multiple datset settings)

@@ -80,7 +80,9 @@ MULTISTART SELECTION: VALIDATION-LOSS THRESHOLD (current rule)
 #       (best_val_loss is the negative binomial NLL summed over the validation days, so only differences
 #        between seeds fitted to the same data mean anything; converged seeds sit on a common floor within
 #        ~1-10 of the best seed, seeds where LBFGS stalls sit ~1e2-1e3 above it)
-#   behaviour models:                 val_I < VAL_LOSS_THRESHOLD and val_c < VAL_LOSS_THRESHOLD
+#   behaviour models, noise = 0:      val_I < VAL_LOSS_THRESHOLD and val_c < VAL_LOSS_THRESHOLD
+#   behaviour models, noise > 0:      same DeltaNLL rule as the single-trajectory UDE, on the training validation loss
+#                                     (NB NLL on the noisy infections + contact NMSE)
 # If no seed passes, the single best-ranked seed is kept (used_fallback = true in the file and summary CSV).
 const VAL_LOSS_THRESHOLD = 1e-3
 const DNLL_THRESHOLD     = 10.0
@@ -329,9 +331,12 @@ function summarise_behaviour_results(sim_name_dir::String, location::String, con
         !isfile(results_file) && continue
 
         # Only read the keys we need (much faster than loading every seed in full)
-        seed, prediction, solve_failed = jldopen(results_file, "r") do file
-            file["seed"], file["prediction"], haskey(file, "solve_failed") ? file["solve_failed"] : false
+        seed, prediction, solve_failed, val_losses, phi_hat = jldopen(results_file, "r") do file
+            file["seed"], file["prediction"], haskey(file, "solve_failed") ? file["solve_failed"] : false,
+            haskey(file, "val_losses") ? file["val_losses"] : missing, haskey(file, "phi_hat") ? file["phi_hat"] : missing
         end
+        # Training validation loss (noise > 0: NB NLL on the noisy infections + contact NMSE), as in the single-trajectory UDE
+        best_val_loss = (ismissing(val_losses) || isempty(val_losses)) ? missing : minimum(val_losses)
 
         # Feasible if the long-term solve finished and the 3-year forecast stays below the population
         # (NaN padding from a failed solve makes the maximum NaN, which also counts as infeasible)
@@ -351,6 +356,8 @@ function summarise_behaviour_results(sim_name_dir::String, location::String, con
             feasible     = feasible,
             val_I        = val_I,
             val_c        = val_c,
+            best_val_loss = best_val_loss,
+            phi_hat      = phi_hat,
         ))
     end
 
@@ -379,7 +386,6 @@ for model_name in BEHAVIOUR_MODELS, sim in (isdir(datadir("exp_pro", "sims", mod
     "ude_behaviour_model$(m[:model])" == model_name || continue
 
     noise = parse(Float64, m[:noise])
-    noise == 0 || error("Behaviour multistart only supports noise = 0 so far ($(sim))")
     contact      = String(m[:contact])
     train_length = parse(Int, m[:traindata])
     sim_root_dir = joinpath(behaviour_root, sim)
@@ -418,8 +424,10 @@ for model_name in BEHAVIOUR_MODELS, sim in (isdir(datadir("exp_pro", "sims", mod
 
         nrow(df_feasible) == 0 && (println("No feasible seeds remain, skipping multistart cuts."); continue)
 
-        # Rank on both data streams: sum of the infection and contact validation NMSEs (ascending)
-        ranked = df_feasible[sortperm(df_feasible.val_I .+ df_feasible.val_c), :]
+        # noise = 0: rank on both data streams, sum of the infection and contact validation NMSEs (ascending)
+        # noise > 0: rank on the training validation loss (NB NLL on noisy infections + contact NMSE), as the single-trajectory UDE
+        rank_score = noise == 0 ? df_feasible.val_I .+ df_feasible.val_c : coalesce.(df_feasible.best_val_loss, Inf)
+        ranked = df_feasible[sortperm(rank_score), :]
         n_rows = nrow(ranked)
 
         for MS_limit in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
@@ -436,28 +444,36 @@ for model_name in BEHAVIOUR_MODELS, sim in (isdir(datadir("exp_pro", "sims", mod
             println("Saved usable seeds to: $seeds_to_keep_path")
         end
 
-        # Select seeds with val_I and val_c both below the threshold (always rerun, so a changed rule never leaves a stale file)
-        passes = (ranked.val_I .< VAL_LOSS_THRESHOLD) .& (ranked.val_c .< VAL_LOSS_THRESHOLD)
-        sel    = select_by_threshold(ranked.seed, passes)
+        # Select seeds (always rerun, so a changed rule never leaves a stale file):
+        #   noise = 0: val_I and val_c both below VAL_LOSS_THRESHOLD
+        #   noise > 0: same DeltaNLL rule as the single-trajectory UDE (best_val_loss within DNLL_THRESHOLD of the best seed)
+        if noise == 0
+            passes = (ranked.val_I .< VAL_LOSS_THRESHOLD) .& (ranked.val_c .< VAL_LOSS_THRESHOLD)
+            selection_rule, val_loss_threshold = "val_I_and_val_c_nmse_below_threshold", VAL_LOSS_THRESHOLD
+        else
+            passes, selection_rule, val_loss_threshold = single_traj_passes(ranked.best_val_loss, noise)
+        end
+        sel = select_by_threshold(ranked.seed, passes)
 
-        seeds_to_keep      = sel.seeds_to_keep
-        used_fallback      = sel.used_fallback
-        selection_rule     = "val_I_and_val_c_nmse_below_threshold"
-        val_loss_threshold = VAL_LOSS_THRESHOLD
+        seeds_to_keep = sel.seeds_to_keep
+        used_fallback = sel.used_fallback
         selected_path = joinpath(sim_name_dir, "seeds_to_keep_selected.jld2")
         @save selected_path seeds_to_keep used_fallback selection_rule val_loss_threshold
-        println("Selected $(length(seeds_to_keep)) of $(n_rows) seeds (val_I and val_c < $(VAL_LOSS_THRESHOLD)" *
+        println("Selected $(length(seeds_to_keep)) of $(n_rows) seeds ($(selection_rule), threshold $(val_loss_threshold)" *
                 (used_fallback ? ", none passed: kept best seed" : "") * "), saved to: $(selected_path)")
 
         push!(behaviour_selection_rows, (
             model              = model_name,
             sim_name           = sim,
             location           = location,
+            noise              = noise,
+            train_length       = train_length,
             n_feasible         = n_rows,
             n_seeds_selected   = length(seeds_to_keep),
             pct_seeds_selected = 100 * length(seeds_to_keep) / n_rows,
             used_fallback      = used_fallback,
-            val_loss_threshold = VAL_LOSS_THRESHOLD,
+            selection_rule     = selection_rule,
+            val_loss_threshold = val_loss_threshold,
             nmse_all           = behaviour_ensemble_nmse(ranked.seed, val_preds, val_data),
             nmse_selected      = behaviour_ensemble_nmse(seeds_to_keep, val_preds, val_data),
         ))

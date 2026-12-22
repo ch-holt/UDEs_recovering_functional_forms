@@ -25,7 +25,7 @@ using UDE_FUNCTIONAL_FORMS
 MAIN FUNCTION TO TRAIN THE UDE AND SAVE THE RESULTS
 =========================================================# 
 
-function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true_data_I, data_c, train_length, u0, seed, predict_ude, beta_network, contact_network, prob_ude, noise, r, solver; maxiters_adam, maxiters_lbfgs, adam_learning_rate, number_of_nn_inputs=1, model_name, days, delta, population, dI_scale, c_scale, c_loss_norm)
+function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true_data_I, data_c, train_length, u0, seed, predict_ude, beta_network, contact_network, prob_ude, noise, r, solver; maxiters_adam, maxiters_lbfgs, adam_learning_rate, number_of_nn_inputs=1, model_name, days, delta, population, dI_scale, c_scale, c_loss_norm, c_noise, c_noise_model, true_data_c)
     println("Starting run: on thread $(Threads.threadid())")
     t_start = time()
     rng = Random.seed!(seed)
@@ -36,18 +36,23 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
 
     # Random starting noise level for each seed (multistart), log-uniform on [1e-3, 1]
     phi_init = exp(rand(rng, Uniform(log(1e-3), log(1.0))))
+    # Contact noise start, drawn last so c_noise=0 runs keep their old random stream
+    phi_c_init = c_noise == 0 ? missing : exp(rand(rng, Uniform(log(1e-3), log(1.0))))
 
     # Combine all parameters into a single object for optimisation
-
-    p_init = noise == 0 ? ComponentArray(beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact))) :
-                          ComponentArray(beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact)), log_phi = log(phi_init))
+    make_p_init(p_beta, p_contact, phi_init, phi_c_init) = ComponentArray(;
+        beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact)),
+        (noise == 0 ? (;) : (log_phi = log(phi_init),))...,
+        (c_noise == 0 ? (;) : (log_phi_c = log(phi_c_init),))...)
+    p_init = make_p_init(p_beta, p_contact, phi_init, phi_c_init)
 
     training_data_I = data_I[1:train_length]
     training_data_c = data_c[1:train_length]
-    loss_fn = (θ, tpts) -> loss_ude_behaviour(θ, predict_ude, training_data_I, training_data_c, u0, tpts, noise; c_loss_norm=c_loss_norm)
+    loss_fn = (θ, tpts) -> loss_ude_behaviour(θ, predict_ude, training_data_I, training_data_c, u0, tpts, noise;
+                                              c_loss_norm=c_loss_norm, c_noise=c_noise, c_noise_model=c_noise_model)
 
     # Make sure to start with a stable parameterisation
-    l_init = loss_fn(p_init, 1:train_length)
+    l_init = loss_fn(p_init, 1:k:train_length)
     # cap the number of times we can reinitialise
     n_reinit = 0
     while l_init > 1e4 && n_reinit < 100
@@ -59,17 +64,18 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
 
         # Random starting noise level for each seed (multistart), log-uniform on [1e-3, 1]
         phi_init = exp(rand(rng, Uniform(log(1e-3), log(1.0))))
+        phi_c_init = c_noise == 0 ? missing : exp(rand(rng, Uniform(log(1e-3), log(1.0))))
 
         # Combine all parameters into a single object for optimisation
-        p_init = noise == 0 ? ComponentArray(beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact))) :
-                              ComponentArray(beta_params = Float64.(ComponentArray(p_beta)), contact_params = Float64.(ComponentArray(p_contact)), log_phi = log(phi_init))
-        l_init = loss_fn(p_init, 1:train_length)
+        p_init = make_p_init(p_beta, p_contact, phi_init, phi_c_init)
+        l_init = loss_fn(p_init, 1:k:train_length)
     end
     println(n_reinit)
-    p_trained, train_losses_final, val_losses_final = train_ude_single_dataset(p_init, loss_fn, length(training_data_I); maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate, reg_fn = theta -> regularisation(theta.beta_params)+regularisation(theta.contact_params))
+    p_trained, train_losses_final, val_losses_final = train_ude_single_dataset(p_init, loss_fn, length(training_data_I); k=k, split=split_type, maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs, adam_learning_rate=adam_learning_rate, reg_fn = theta -> regularisation(theta.beta_params)+regularisation(theta.contact_params))
 
     # Recover the jointly estimated noise level (only estimated when noise>0)
     phi_hat = noise == 0 ? missing : exp(p_trained.log_phi)
+    phi_c_hat = c_noise == 0 ? missing : exp(p_trained.log_phi_c)
 
     loc_foldername = "synthetic_$(location)"
 
@@ -105,7 +111,8 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
     loss_traj_true  = loss_nmse(x_hat, true_data_I)
 
     # Contact rate fit
-    loss_contacts = loss_nmse(c_hat, data_c)
+    loss_c_noisy = loss_nmse(c_hat, data_c)
+    loss_c_true  = loss_nmse(c_hat, true_data_c)
 
     # Transmission rate fit: beta(t)
     beta_hat = vec(beta_network(permutedims(c_hat ./ c_scale), p_trained.beta_params, st_beta)[1])
@@ -126,8 +133,8 @@ function run_model(sim_name, beta_function, rho_true, c0, location, data_I, true
     mkpath(datadir("exp_pro","sims", model_name, sim_name, loc_foldername, foldername))
 	JLD2.save(datadir("exp_pro","sims", model_name, sim_name, loc_foldername, foldername, "results.jld2"),
 		"location", location, "population", population, "p", p_trained, "train_losses", train_losses_final, "val_losses", val_losses_final, "prediction", Array(long_term_pred), "beta_prediction", beta_hat,
-		"contact_prediction", c_hat, "NN_approx", g_traj, "days", days, "seed", seed, "noise", noise, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_contacts", loss_contacts, "loss_beta", loss_beta,
-        "phi_init", phi_init, "phi_hat", phi_hat, "solve_failed", solve_failed, "n_days_solved", n_days_solved,
+		"contact_prediction", c_hat, "NN_approx", g_traj, "days", days, "seed", seed, "noise", noise, "k", k, "split", split_type, "loss_traj_noisy", loss_traj_noisy, "loss_traj_true", loss_traj_true, "loss_contacts", loss_c_noisy, "loss_contacts_true", loss_c_true, "loss_beta", loss_beta,
+        "phi_init", phi_init, "phi_hat", phi_hat, "c_noise", c_noise, "c_noise_model", string(c_noise_model), "phi_c_init", phi_c_init, "phi_c_hat", phi_c_hat, "solve_failed", solve_failed, "n_days_solved", n_days_solved,
         "n_reinit", n_reinit, "l_init", l_init, "dI_scale", dI_scale, "c_scale", c_scale, "c_loss_norm", c_loss_norm, "elapsed_seconds", elapsed,
         "rho_true", rho_true, "c0", c0, "c_grid", c_grid, "beta_grid", beta_grid, "beta_grid_true", beta_grid_true,
         "c_train_min", c_train_min, "c_train_max", c_train_max)
@@ -162,9 +169,13 @@ const dI_scaling = get(ARGS, 7, "N0")
 const c_scaling = get(ARGS, 8, "c0")
 # Normalise the contact loss by the range (max - min) of the contact data - "true" (default) or "false" (raw squared error)
 const c_loss_norm = parse(Bool, get(ARGS, 9, "true"))
-
+const k = parse(Int, get(ARGS, 10, "1"))
+const split_type = get(ARGS, 11, "recovery")
+# Contact noise level and model (:gamma or :normal) - default no contact noise
+const c_noise = parse(Float64, get(ARGS, 12, "0.0"))
+const c_noise_model = Symbol(get(ARGS, 13, "gamma"))
 # print settings
-println("Settings: contact=$(contact_function), noise=$(noise), train_length=$(train_length), dI_scaling=$(dI_scaling), c_scaling=$(c_scaling), c_loss_norm=$(c_loss_norm)")
+println("Settings: contact=$(contact_function), noise=$(noise), train_length=$(train_length), dI_scaling=$(dI_scaling), c_scaling=$(c_scaling), c_loss_norm=$(c_loss_norm)", ", k=$(k), split_type=$(split_type), c_noise=$(c_noise), c_noise_model=$(c_noise_model)")
 
 # Define the timespan for the ODE solver
 tspan = [1, train_length]
@@ -208,7 +219,7 @@ const r = noise == 0 ? Inf : 1 / noise^2
 
 
 model_name = "ude_behaviour_model2"
-sim_name = "UDE_behaviour_model2_contact=$(contact_function)_traindata=$(train_length)_noise=$(noise)_dI=$(dI_scaling)_c=$(c_scaling)_c_loss_$(c_loss_norm ? "norm" : "raw")_reinit"
+sim_name = "UDE_behaviour_model2_contact=$(contact_function)_traindata=$(train_length)_noise=$(noise)_dI=$(dI_scaling)_c=$(c_scaling)_c_loss_$(c_loss_norm ? "norm" : "raw")_reinit$(k == 1 ? "" : "_k=$(k)")$(split_type == "prediction" ? "_split=end" : "")$(c_noise == 0 ? "" : "_cnoise=$(c_noise)_$(c_noise_model)")"
 
 if !isdir(datadir("exp_pro","sims", model_name, sim_name))
     mkpath(datadir("exp_pro","sims", model_name, sim_name))
@@ -230,14 +241,14 @@ beta_name = replace(contact_function, "contacts" => "beta")
 beta_function = BETA_FUNCTIONS[beta_name]
 
 dataset_I = JLD2.load(datadir("exp_pro", "synthetic_data","synthetic_trajectories_HQ_$(beta_name)", "synthetic_$(location)", "noise=$(noise).jld2"))
-dataset_c = JLD2.load(datadir("exp_pro", "synthetic_data", "synthetic_contact_trajectories_HQ","ground_truth_$(contact_function)", "location_$(location)","synthetic_$(contact_function)_$(location)_over_time.jld2"))
+c_suffix = c_noise == 0 ? "" : "_cnoise=$(c_noise)_$(c_noise_model)"
+dataset_c = JLD2.load(datadir("exp_pro", "synthetic_data", "synthetic_contact_trajectories_HQ","ground_truth_$(contact_function)", "location_$(location)","synthetic_$(contact_function)_$(location)_over_time$(c_suffix).jld2"))
 true_dataset_I = noise == 0 ? dataset_I : JLD2.load(datadir("exp_pro", "synthetic_data","synthetic_trajectories_HQ_$(beta_name)", "synthetic_$(location)", "noise=0.0.jld2"))
-# For when noisy behaviour data is introduced: true_dataset_c = noise == 0 ? dataset : JLD2.load(datadir())
 
 data_I = dataset_I["infectious"]
 data_c = dataset_c["contact"]
 true_data_I = true_dataset_I["infectious"]
-# For when noisy behaviour data is introduced: true_data_c = true_dataset_c["contacts"]
+true_data_c = c_noise == 0 ? data_c : dataset_c["true_contact"]
 days = dataset_I["days"]
 
 population = POPULATION[location]
@@ -257,10 +268,10 @@ c0 = C0[location]
 rho_true = beta0 / c0
 
 
-# Define initial state - contacts start at the first observed value, which is below the
+# Define initial state - contacts start at the first (noise-free) value, which is below the
 # baseline c0 because the generated contacts already respond to I0 on day 1
 # (c0 is still used for c_scale and rho_true)
-u0 = [S0, E0, I0, R0_recovered, D0, data_c[1]]
+u0 = [S0, E0, I0, R0_recovered, D0, true_data_c[1]]
 
 # Divisor for the Delta I input to the NN
 dI_scale = dI_scaling == "N0" ? population : dI_scaling == "none" ? 1.0 : error("dI_scaling must be \"none\" or \"N0\"")
@@ -297,7 +308,8 @@ Threads.@threads for i = 1:n_seeds
         run_model(sim_name, beta_function, rho_true, c0, location, data_I, true_data_I, data_c,train_length, u0, i, predict_ude, beta_network, contact_network, prob_ude, noise, r, solver;
             maxiters_adam=maxiters_adam, maxiters_lbfgs=maxiters_lbfgs,
             number_of_nn_inputs=number_of_nn_inputs, adam_learning_rate=adam_learning_rate,
-            model_name=model_name, days=days, delta=delta, population=population, dI_scale=dI_scale, c_scale=c_scale, c_loss_norm=c_loss_norm)
+            model_name=model_name, days=days, delta=delta, population=population, dI_scale=dI_scale, c_scale=c_scale, c_loss_norm=c_loss_norm,
+            c_noise=c_noise, c_noise_model=c_noise_model, true_data_c=true_data_c)
     catch e
         println("Error occurred for seed $(i): $e")
     end
