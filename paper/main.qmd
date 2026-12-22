@@ -420,7 +420,7 @@ $$
 - **Observation noise.** The same at 10 noise levels (0–0.4), 365 days of training data.
 - **Sparse observations (recovery).** [DECISION: values of $k$] Noise-free data over days 1–365, sampled every $k ∈ \{1, 2, 4, 7, 14\}$ days; scored on the full daily trajectory and $β$ in and out-of-sample.
 - **Truncated training window (prediction).** Noise-free daily data on days $1, \dots, T$ for 19 training lengths ($T$ = 7–200), with 1–4 week forecasts from day $T$. Data exposure is expressed as % of the time to peak seen ($100 × T$ / peak day).
-- **Behavioural data.** Models 1 and 2 under the same three settings (contacts noise-free throughout), compared with the UDE without behavioural data.
+- **Behavioural data.** Models 1 and 2, compared with the UDE without behavioural data: recovery in sample (noise-free, 365 days, as in ideal conditions) and prediction out of sample (the truncated-window design), with contacts observed over the same window as infections. [DECISION: noise experiment too?]
 - [DECISION] Noise and limited data are varied one at a time, not together; state as a limitation or add a small combined grid.
 :::
 
@@ -527,15 +527,54 @@ All numbers below are placeholders from the upgrading report or test runs and mu
 ### Observing contacts
 
 ::: {.callout-note title="Plan"}
-- **Adding the contact stream let model 1 recover both contacts and the transmission scaling ρ.**
-  - Model 1 fit infections, contacts and β within the training data, and ρ̂ was within ~0.1% of the truth (test runs, exp form).
-  - Model 2 recovered β at baseline contacts within 1.7% (exp), 2.3% (rational) and 6.3% (mixed).
-- **The learned contact response extrapolated poorly to unseen prevalence.**
-  - Above the observed peak, or with prevalence falling, reconstructed contacts drop to zero, and g has not learned that it does not depend on I directly.
-  - For the rational and mixed forms the contact network is not unique unless c equals the true c(I).
-- **Training the behavioural models was harder.**
-  - The relative multistart rule kept only ~10 of 100 seeds; plateaus (ρ̂ ≈ half the truth) and solve failures (contacts freezing or collapsing) were the two failure types.
-- [TO DO] Compare with the UDE without behavioural data on the same noise and limited-data settings: does observing contacts let the model beat the baseline earlier?
+In-sample results are recovery: 365 days of infection and contact data, scored on the training period.
+Out-of-sample results are prediction: the truncated-window design of the main UDE, scored on the 1–4 week forecast window.
+Extrapolating the learned functions beyond the observed range (ĉ(I) reconstructions, ĝ slices, β(c) below the observed contacts) goes in the SI. It helps explain the prediction results but is not a result in its own right.
+Each model gets one summary figure across locations; the per-location rows (I, c, g, β, ρ̂ or β(c)) for example locations go in the SI.
+
+**Recovery (in sample)**
+
+- **Model 1 reproduced the infection and contact trajectories and recovered β(t) = ρ̂ ĉ(t) in [x]/51 locations for every form.**
+  - Example locations (KS, KY, LA, exp): the ensemble lies on the infection and contact data and on the true β(t) throughout the 365 days.
+  - rCRPS against the main-model baseline for infections and β; rCRPS against a constant-contact baseline (c(t) = c₀) for contacts [DECISION: baseline for contacts].
+  - [TO DO: production numbers]
+- **The transmission scaling ρ was identifiable.**
+  - Median ρ̂ error −0.17% (KS), −0.04% (KY), 0.0% (LA) [test runs, exp]; ρ_true ranges from 0.020 (TN) to 0.190 (MD) across locations.
+  - Most seeds moved ρ̂ from its initial value towards the truth regardless of initialisation. The seeds that did not either stayed near their initial value or pushed ρ̂ too low, compensating with too many contacts (the data constrain only ρ̂ ĉ). These are removed by multistart (SI: ρ initialisation diagnostics).
+  - [CHECK] Whether the ρ ~ U(0, 0.25) initialisation changes this, and the production ρ̂ errors for the rational and mixed forms.
+- **g reproduced the true contact response along the observed trajectory, with most uncertainty around the peak.**
+  - ĝ(t) evaluated on the true trajectory follows the true g = (dc/dt)/c; the ensemble is widest around the turn in contacts at the epidemic peak.
+- **Model 2 fit infections and contacts as well as Model 1, and recovered β at baseline contacts within 1.7% (exp), 2.3% (rational) and 6.3% (mixed) [test runs].**
+  - Within the observed range of contacts the learned β(c) lies on the true β = ρ_true c, so the transmission–contact relationship is identifiable from the contacts the epidemic produced.
+  - [TO DO: production numbers]
+- Figure 9 (planned): "Recovery with observed contacts. (A) rCRPS by location for infections, contacts and β(t), Model 1 and Model 2, one panel per form. (B) Model 1: ρ̂ against ρ_true, one point per location (median and range over retained seeds), with the 1:1 line. (C) Model 2: learned β(c) against the truth within the observed range of c, for example locations."
+
+**Prediction (out of sample)** [TO DO: not yet run]
+
+- **Does observing contacts let the UDE beat the baseline with less training data?**
+  - Same design as the main UDE: 19 training lengths, contacts observed over the same window as infections, 1–4 week forecasts from day T, rCRPS pooled over horizons and expressed against % of time to peak seen.
+  - Hypothesis: the contact stream shows the behavioural response starting before infections bend, so Models 1 and 2 beat the baseline at a smaller % of time to peak than the main UDE.
+  - Figure 10 (planned): "Forecast rCRPS against % of time to peak seen for the main UDE, Model 1 and Model 2 on the same axes, one panel per form; the share of locations won underneath."
+- **Were the forecast contacts and β accurate?**
+  - Forecast rCRPS for contacts and β(t) over the forecast window, by horizon.
+  - Expected failure mode from the SI extrapolation results: once prevalence passes the highest value seen in training and starts to fall, ĝ drives contacts towards zero, so forecasts made just before the peak should be worst. Check this against training length.
+  - For Model 2, forecasts that push contacts below the observed range rely on the part of β(c) that is not identified (β̂ stays above zero there).
+- **Did observing contacts improve peak timing and size?**
+  - Error in predicted peak day and size against % of time to peak seen, main UDE vs Models 1 and 2.
+- **Do Models 1 and 2 differ in prediction?**
+  - Paired location-by-location differences; Model 2 relaxes β ∝ c, so any cost of that flexibility should show up here.
+
+**Limits**
+
+- [DECISION] Noise experiment for the behavioural models: recovery only (as for the main UDE), or also prediction? Noisy infections and noise-free contacts as in Experiments; noise on contacts needs the contact noise model (Methods).
+- **Model 3 (delay)** [TO DO: not yet implemented]: is τ identifiable in recovery, and does the delay hurt prediction?
+
+**Training**
+
+- **The behavioural models were harder to train than the main UDE.**
+  - Without the initial-loss check, 38% of seeds failed to solve; with it, 3%.
+  - The relative multistart rule kept only ~10 of 100 seeds. The two failure types were plateaus (ρ̂ about half the truth, compensated by contacts) and solve failures (contacts freezing or collapsing).
+  - [TO DO] Seeds retained per location and form, Models 1 and 2 against the main UDE, for recovery and for each training length (SI table).
 :::
 
 ## Discussion
